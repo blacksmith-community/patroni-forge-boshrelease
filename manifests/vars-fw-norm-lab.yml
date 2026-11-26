@@ -1,0 +1,6 @@
+# fw-norm-lab, ocf director: network from the patroni-spike named cloud config.
+network: patroni-spike
+azs: [ocfp-lab-nabramovitz-ocf-z1]
+vm_type: ocfp-lab-nabramovitz-ocf.blacksmith.vm-postgres-medium
+persistent_disk_type: ocfp-lab-nabramovitz-ocf.blacksmith.disk-postgres-medium
+pg_ips: [10.114.20.200, 10.114.20.201, 10.114.20.202]
