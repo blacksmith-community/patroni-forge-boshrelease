@@ -21,6 +21,11 @@ stemcells:
   os: ubuntu-noble
   version: latest
 
+# This director gives DNS names as instance addresses; etcd needs IPs in
+# its listen URLs, and pg_hba and the certificate SANs use the static IPs.
+features:
+  use_dns_addresses: false
+
 update:
   canaries: 1
   max_in_flight: 1
