@@ -1,0 +1,26 @@
+<%
+  members = link('etcd').instances
+  peer = p('peer_port'); client = p('client_port')
+  me = spec.address
+  cluster = members.map { |m| "etcd-#{m.index}=https://#{m.address}:#{peer}" }.join(',')
+  cfg = '/var/vcap/jobs/etcd/config'
+-%>
+name: etcd-<%= spec.index %>
+data-dir: /var/vcap/store/etcd/data
+listen-peer-urls: https://<%= me %>:<%= peer %>
+listen-client-urls: https://<%= me %>:<%= client %>
+advertise-client-urls: https://<%= me %>:<%= client %>
+initial-advertise-peer-urls: https://<%= me %>:<%= peer %>
+initial-cluster: <%= cluster %>
+initial-cluster-state: new
+initial-cluster-token: <%= p('cluster_token') %>
+client-transport-security:
+  cert-file: <%= cfg %>/node.pem
+  key-file: <%= cfg %>/node.key
+  trusted-ca-file: <%= cfg %>/ca.pem
+  client-cert-auth: true
+peer-transport-security:
+  cert-file: <%= cfg %>/node.pem
+  key-file: <%= cfg %>/node.key
+  trusted-ca-file: <%= cfg %>/ca.pem
+  client-cert-auth: true

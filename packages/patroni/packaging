@@ -1,0 +1,11 @@
+# Patroni 4.1.5 with the etcd3 store and psycopg 3 (binary, bundles its
+# own libpq), installed offline from pre-built wheels. ydiff and
+# python-etcd are sdist-only on PyPI; the wheel set has them pre-built.
+set -euo pipefail
+source /var/vcap/packages/python-3.12/bosh/compile.env
+
+mkdir -p wheels
+tar -xzf patroni/patroni-4.1.5-wheels-cp312-linux-x86_64.tar.gz -C wheels
+pip3 install --no-index --find-links="$(pwd)/wheels" --prefix="${BOSH_INSTALL_TARGET}" \
+  'patroni[etcd3,psycopg3]==4.1.5' 'psycopg[binary]'
+bosh_generate_runtime_env

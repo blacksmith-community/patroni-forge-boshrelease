@@ -1,0 +1,5 @@
+---
+name: etcd
+dependencies: []
+files:
+- etcd/etcd-v3.5.35-linux-amd64.tar.gz

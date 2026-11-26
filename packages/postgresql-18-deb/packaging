@@ -1,0 +1,26 @@
+# Percona Server for PostgreSQL 18 from its noble .debs, relocated.
+# PostgreSQL finds lib/ and share/ relative to its binary, so the
+# unpacked usr/ tree is kept as is; bin_dir is usr/lib/postgresql/18/bin.
+# The stemcell lacks libpq5, libnuma1 and liburing2: they go into lib/,
+# and every ELF file gets lib/ as its RPATH (extensions included:
+# libpqwalreceiver.so, which a streaming standby loads, links libpq).
+set -euo pipefail
+
+mkdir -p tools extra "${BOSH_INSTALL_TARGET}/lib"
+tar -xzf patchelf/patchelf-0.19.3-x86_64.tar.gz -C tools
+for deb in percona/*.deb; do dpkg -x "${deb}" "${BOSH_INSTALL_TARGET}"; done
+for deb in ubuntu/*.deb;  do dpkg -x "${deb}" extra; done
+
+cp -a extra/usr/lib/x86_64-linux-gnu/libnuma.so* \
+      extra/usr/lib/x86_64-linux-gnu/liburing.so* \
+      "${BOSH_INSTALL_TARGET}"/usr/lib/x86_64-linux-gnu/libpq.so* \
+      "${BOSH_INSTALL_TARGET}/lib/"
+
+pg="${BOSH_INSTALL_TARGET}/usr/lib/postgresql/18"
+for f in "${pg}"/bin/* "${pg}"/lib/*.so; do
+  if tools/bin/patchelf --print-rpath "${f}" >/dev/null 2>&1; then
+    tools/bin/patchelf --set-rpath "${BOSH_INSTALL_TARGET}/lib" "${f}"
+  fi
+done
+
+rm -rf "${BOSH_INSTALL_TARGET}/usr/share/doc" "${BOSH_INSTALL_TARGET}/usr/share/lintian"

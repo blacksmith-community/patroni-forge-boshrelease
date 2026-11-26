@@ -1,0 +1,27 @@
+etcd/etcd-v3.5.35-linux-amd64.tar.gz:
+  size: 23375314
+  sha: sha256:ca9f94cdc80be66923ef571d82b128819d0f5f3aa9f01522bafd991618ee29d1
+patchelf/patchelf-0.19.3-x86_64.tar.gz:
+  size: 570188
+  sha: sha256:38861b171079e440b25ac86483284f690d0ee7921dba98b0c8fe04a9b0a11667
+patroni/patroni-4.1.5-wheels-cp312-linux-x86_64.tar.gz:
+  size: 7873867
+  sha: sha256:c58c0a0aeb89ca97a7255977c6981fcc74b11b4f4a7ec6b63378941e47927b1b
+percona/libpq5_18.7.1-1+1.5.noble_amd64.deb:
+  size: 423776
+  sha: sha256:58175a98c22f7d8bad002e634ef69a33703371227caf403962c2f963e724cfb5
+percona/percona-postgresql-18_18.7.1-1+1.5.noble_amd64.deb:
+  size: 12323930
+  sha: sha256:caa3309cd8838c865526b7bfadcb97e8838ad586f8764ff7ad42697ccb61b07d
+percona/percona-postgresql-client-18_18.7.1-1+1.5.noble_amd64.deb:
+  size: 3877794
+  sha: sha256:02e73fffa0a68a3096aadc2238901c18e03cd25db4d7a2738d50733484b074a9
+postgresql/postgresql-18.7.tar.bz2:
+  size: 23155657
+  sha: sha256:441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd
+ubuntu/libnuma1_2.0.18-1ubuntu0.24.04.1_amd64.deb:
+  size: 23396
+  sha: sha256:f333b8edf6f0b705c19f2a67008194df66f7aab0fa2350dc98510569a033ff29
+ubuntu/liburing2_2.5-1build1_amd64.deb:
+  size: 21092
+  sha: sha256:c2aef62accee92a06263c3ad4ef46132c13e409b54296c44792a20491830a7b0

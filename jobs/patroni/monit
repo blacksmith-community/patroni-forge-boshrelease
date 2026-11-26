@@ -1,0 +1,13 @@
+<% if p('use_bpm') -%>
+check process patroni
+  with pidfile /var/vcap/sys/run/bpm/patroni/patroni.pid
+  start program "/var/vcap/jobs/bpm/bin/bpm start patroni"
+  stop program "/var/vcap/jobs/bpm/bin/bpm stop patroni"
+  group vcap
+<% else -%>
+check process patroni
+  with pidfile /var/vcap/sys/run/patroni/patroni.pid
+  start program "/var/vcap/jobs/patroni/bin/ctl start"
+  stop program "/var/vcap/jobs/patroni/bin/ctl stop" with timeout 130 seconds
+  group vcap
+<% end -%>

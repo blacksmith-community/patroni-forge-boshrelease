@@ -1,0 +1,15 @@
+---
+processes:
+- name: patroni
+  executable: /var/vcap/jobs/patroni/bin/patroni-run
+  persistent_disk: true
+  ephemeral_disk: true
+  shutdown_signal: TERM
+<% unless p('watchdog_mode').to_s.sub(/\Afalse\z/, 'off') == 'off' -%>
+  # Spike question: can Patroni open the watchdog inside bpm's container?
+  unsafe:
+    privileged: true
+    unrestricted_volumes:
+    - path: /dev/watchdog
+      writable: true
+<% end -%>

@@ -1,0 +1,3 @@
+<% require 'json' -%>
+# curl -K file for the local REST API (keeps the password out of argv).
+user = <%= "#{p('api.username')}:#{p('api.password')}".to_json %>

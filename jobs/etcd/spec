@@ -1,0 +1,44 @@
+---
+name: etcd
+
+description: >
+  One etcd member; the instance group's members form the cluster Patroni
+  uses as its quorum store. Client and peer traffic are TLS with client
+  certificates.
+
+templates:
+  bpm.yml.erb:        config/bpm.yml
+  etcd.conf.yml.erb:  config/etcd.conf.yml
+  ca.pem.erb:         config/ca.pem
+  node.pem.erb:       config/node.pem
+  node.key.erb:       config/node.key
+  etcdctl.erb:        bin/etcdctl
+
+packages:
+- etcd
+
+provides:
+- name: etcd
+  type: etcd
+  properties: [client_port]
+
+consumes:
+- name: etcd
+  type: etcd
+
+properties:
+  client_port:
+    description: Client port
+    default: 2379
+  peer_port:
+    description: Peer port
+    default: 2380
+  cluster_token:
+    description: initial-cluster-token
+    default: patroni-spike
+  tls.ca:
+    description: CA certificate (PEM) for client and peer verification
+  tls.certificate:
+    description: Node certificate (PEM), server and client auth
+  tls.private_key:
+    description: Node private key (PEM)

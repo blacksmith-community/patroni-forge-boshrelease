@@ -1,0 +1,104 @@
+<%
+  require "json"
+  bin_dir = case p('postgres_package')
+            when 'deb' then '/var/vcap/packages/postgresql-18-deb/usr/lib/postgresql/18/bin'
+            when 'src' then '/var/vcap/packages/postgresql-18-src/bin'
+            else raise "postgres_package must be deb or src, got #{p('postgres_package')}"
+            end
+  wd = p('watchdog_mode').to_s.sub(/\Afalse\z/, 'off')
+  raise "watchdog_mode must be off, automatic or required, got #{wd}" unless %w[off automatic required].include?(wd)
+  etcd = link('etcd')
+  cfg = '/var/vcap/jobs/patroni/config'
+  me = spec.address
+  peers = etcd.instances.map(&:address)
+-%>
+scope: <%= p('scope') %>
+name: pg-<%= spec.index %>
+
+log:
+  dir: /var/vcap/sys/log/patroni
+  level: INFO
+  file_num: 4
+  file_size: 26214400
+
+restapi:
+  listen: 0.0.0.0:<%= p('api_port') %>
+  connect_address: <%= me %>:<%= p('api_port') %>
+  authentication:
+    username: <%= p('api.username') %>
+    password: <%= p('api.password').to_json %>
+
+etcd3:
+  hosts: <%= peers.map { |a| "#{a}:#{etcd.p('client_port')}" }.to_json %>
+  protocol: https
+  cacert: <%= cfg %>/ca.pem
+  cert: <%= cfg %>/node.pem
+  key: <%= cfg %>/node.key
+
+bootstrap:
+  dcs:
+    ttl: <%= p('ttl') %>
+    loop_wait: <%= p('loop_wait') %>
+    retry_timeout: <%= p('retry_timeout') %>
+    maximum_lag_on_failover: <%= p('maximum_lag_on_failover') %>
+    synchronous_mode: <%= p('synchronous_mode') %>
+    synchronous_mode_strict: <%= p('synchronous_mode_strict') %>
+    failsafe_mode: <%= p('failsafe_mode') %>
+    postgresql:
+      use_pg_rewind: true
+      use_slots: true
+      parameters:
+        wal_level: replica
+        hot_standby: "on"
+        wal_log_hints: "on"
+        max_wal_senders: 10
+        max_replication_slots: 10
+        password_encryption: scram-sha-256
+  initdb:
+  - encoding: UTF8
+  - locale: C.UTF-8
+  - data-checksums
+
+postgresql:
+  listen: 0.0.0.0:<%= p('port') %>
+  connect_address: <%= me %>:<%= p('port') %>
+  data_dir: /var/vcap/store/patroni/data
+  bin_dir: <%= bin_dir %>
+  pgpass: /var/vcap/data/patroni/pgpass
+  authentication:
+    superuser:
+      username: <%= p('superuser.username') %>
+      password: <%= p('superuser.password').to_json %>
+    replication:
+      username: <%= p('replication.username') %>
+      password: <%= p('replication.password').to_json %>
+      sslmode: verify-ca
+      sslrootcert: <%= cfg %>/ca.pem
+    rewind:
+      username: <%= p('rewind.username') %>
+      password: <%= p('rewind.password').to_json %>
+      sslmode: verify-ca
+      sslrootcert: <%= cfg %>/ca.pem
+  parameters:
+    unix_socket_directories: /var/vcap/sys/run/patroni
+    ssl: "on"
+    ssl_cert_file: <%= cfg %>/node.pem
+    ssl_key_file: <%= cfg %>/node.key
+    ssl_ca_file: <%= cfg %>/ca.pem
+  pg_hba:
+  - local all all scram-sha-256
+<% peers.each do |a| -%>
+  - hostssl replication <%= p('replication.username') %> <%= a %>/32 scram-sha-256
+<% end -%>
+  - hostssl all all 0.0.0.0/0 scram-sha-256
+
+watchdog:
+  mode: "<%= wd %>"
+  device: /dev/watchdog
+  safety_margin: 5
+
+tags:
+  nofailover: false
+  noloadbalance: false
+  clonefrom: false
+  nosync: false

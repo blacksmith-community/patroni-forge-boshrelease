@@ -1,0 +1,85 @@
+---
+name: patroni
+
+description: >
+  Patroni supervising PostgreSQL 18, with etcd (link) as the quorum store.
+  The PostgreSQL build is chosen by postgres_package. Throwaway spike job.
+
+templates:
+  patroni.yml.erb:      config/patroni.yml
+  bpm.yml.erb:          config/bpm.yml
+  ca.pem.erb:           config/ca.pem
+  node.pem.erb:         config/node.pem
+  node.key.erb:         config/node.key
+  api-curl.conf.erb:    config/api-curl.conf
+  patroni-run.erb:      bin/patroni-run
+  patronictl.erb:       bin/patronictl
+  ctl.erb:              bin/ctl
+  pre-start.erb:        bin/pre-start
+  drain.erb:            bin/drain
+
+packages:
+- python-3.12
+- patroni
+- postgresql-18-deb
+- postgresql-18-src
+
+consumes:
+- name: etcd
+  type: etcd
+
+properties:
+  scope:
+    description: Patroni cluster name (etcd key prefix)
+    default: patroni-spike
+  postgres_package:
+    description: Which PostgreSQL build runs, deb (Percona 18.7.1) or src (upstream 18.7)
+    default: deb
+  use_bpm:
+    description: Run Patroni under bpm (true) or straight from monit (false)
+    default: false
+  port:
+    description: PostgreSQL port
+    default: 5432
+  api_port:
+    description: Patroni REST API port (plain HTTP; HAProxy checks /primary on it)
+    default: 8008
+  ttl:
+    default: 30
+  loop_wait:
+    default: 10
+  retry_timeout:
+    default: 10
+  maximum_lag_on_failover:
+    default: 1048576
+  synchronous_mode:
+    default: true
+  synchronous_mode_strict:
+    default: false
+  failsafe_mode:
+    default: true
+  watchdog_mode:
+    description: off, automatic or required
+    default: required
+  superuser.username:
+    default: postgres
+  superuser.password:
+    description: Superuser password
+  replication.username:
+    default: replicator
+  replication.password:
+    description: Replication user password
+  rewind.username:
+    default: rewind_user
+  rewind.password:
+    description: pg_rewind user password
+  api.username:
+    default: patroni
+  api.password:
+    description: Password for the REST API's unsafe endpoints (switchover, restart)
+  tls.ca:
+    description: CA certificate (PEM)
+  tls.certificate:
+    description: Node certificate (PEM), server and client auth; also the etcd client cert
+  tls.private_key:
+    description: Node private key (PEM)

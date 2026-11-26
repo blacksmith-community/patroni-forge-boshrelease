@@ -1,0 +1,16 @@
+#!/bin/bash
+# Used only when use_bpm is false: monit runs Patroni as vcap directly.
+set -eu
+PID=/var/vcap/sys/run/patroni/patroni.pid
+LOG=/var/vcap/sys/log/patroni
+case "$1" in
+  start)
+    exec start-stop-daemon --start --background --make-pidfile --pidfile "$PID" \
+      --chuid vcap:vcap --output "$LOG/patroni.stdout.log" \
+      --exec /var/vcap/jobs/patroni/bin/patroni-run
+    ;;
+  stop)
+    # Patroni stops PostgreSQL on TERM; give it time before KILL.
+    exec start-stop-daemon --stop --pidfile "$PID" --remove-pidfile --retry TERM/120/KILL/5
+    ;;
+esac

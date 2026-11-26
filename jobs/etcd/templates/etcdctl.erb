@@ -1,0 +1,6 @@
+#!/bin/bash
+# etcdctl against this cluster, for checks over bosh ssh (run with sudo).
+c=/var/vcap/jobs/etcd/config
+exec /var/vcap/packages/etcd/bin/etcdctl \
+  --endpoints=<%= link('etcd').instances.map { |m| "https://#{m.address}:#{p('client_port')}" }.join(',') %> \
+  --cacert=$c/ca.pem --cert=$c/node.pem --key=$c/node.key "$@"

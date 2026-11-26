@@ -1,0 +1,6 @@
+# Placeholder values for render checks; step 3 picks the real network and IPs.
+network: patroni-spike
+azs: [z1]
+vm_type: default
+persistent_disk_type: default
+pg_ips: [10.0.0.11, 10.0.0.12, 10.0.0.13]

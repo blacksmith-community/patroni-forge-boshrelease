@@ -1,0 +1,6 @@
+---
+name: patroni
+dependencies:
+- python-3.12
+files:
+- patroni/patroni-4.1.5-wheels-cp312-linux-x86_64.tar.gz

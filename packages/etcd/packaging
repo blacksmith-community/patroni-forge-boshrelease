@@ -1,0 +1,4 @@
+set -euo pipefail
+tar -xzf etcd/etcd-v3.5.35-linux-amd64.tar.gz
+mkdir -p "${BOSH_INSTALL_TARGET}/bin"
+cp etcd-v3.5.35-linux-amd64/{etcd,etcdctl,etcdutl} "${BOSH_INSTALL_TARGET}/bin/"

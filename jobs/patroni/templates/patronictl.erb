@@ -1,0 +1,5 @@
+#!/bin/bash
+# patronictl for checks over bosh ssh, e.g. `sudo /var/vcap/jobs/patroni/bin/patronictl list`.
+source /var/vcap/packages/python-3.12/bosh/runtime.env
+source /var/vcap/packages/patroni/bosh/runtime.env
+exec /var/vcap/packages/patroni/bin/patronictl -c /var/vcap/jobs/patroni/config/patroni.yml "$@"
