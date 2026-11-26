@@ -75,7 +75,8 @@ check('patroni.yml deb: bin_dir, etcd3 hosts, hba per peer') do
   c['name'] == 'pg-1' &&
     c['postgresql']['bin_dir'] == '/var/vcap/packages/postgresql-18-deb/usr/lib/postgresql/18/bin' &&
     c['etcd3']['hosts'] == IPS.map { |a| "#{a}:2379" } &&
-    c['postgresql']['pg_hba'].count { |l| l.start_with?('hostssl replication') } == 3 &&
+    c['postgresql']['pg_hba'].count { |l| l.start_with?('hostssl replication') } == 4 &&
+    c['postgresql']['pg_hba'].include?('hostssl replication replicator 127.0.0.1/32 scram-sha-256') &&
     c['watchdog']['mode'] == 'required' && c['bootstrap']['dcs']['synchronous_mode'] == true &&
     c['restapi']['connect_address'] == '10.0.0.12:8008'
 end

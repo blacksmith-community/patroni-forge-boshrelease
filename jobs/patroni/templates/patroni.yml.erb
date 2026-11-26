@@ -87,6 +87,8 @@ postgresql:
     ssl_ca_file: <%= cfg %>/ca.pem
   pg_hba:
   - local all all scram-sha-256
+  # Patroni on a standby opens a replication connection to localhost.
+  - hostssl replication <%= p('replication.username') %> 127.0.0.1/32 scram-sha-256
 <% peers.each do |a| -%>
   - hostssl replication <%= p('replication.username') %> <%= a %>/32 scram-sha-256
 <% end -%>
