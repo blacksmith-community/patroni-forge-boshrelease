@@ -2,6 +2,8 @@
 # own libpq), installed offline from pre-built wheels. ydiff and
 # python-etcd are sdist-only on PyPI; the wheel set has them pre-built.
 set -euo pipefail
+# compile.env appends to $PYTHONPATH, which is unset on a compile VM (set -u).
+export PYTHONPATH="${PYTHONPATH:-}"
 source /var/vcap/packages/python-3.12/bosh/compile.env
 
 mkdir -p wheels
