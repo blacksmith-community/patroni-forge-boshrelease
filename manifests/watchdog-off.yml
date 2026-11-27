@@ -1,0 +1,5 @@
+# Failure-test variant: run Patroni without the watchdog, to measure the
+# two-primaries window it prevents.
+- type: replace
+  path: /instance_groups/name=pg/jobs/name=patroni/properties/watchdog_mode
+  value: "off"
