@@ -1,0 +1,4 @@
+# Run the upstream source build of PostgreSQL instead of the Percona debs.
+- type: replace
+  path: /instance_groups/name=pg/jobs/name=patroni/properties/postgres_package
+  value: src
