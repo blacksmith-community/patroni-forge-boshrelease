@@ -9,6 +9,12 @@ chmod 0700 /var/vcap/store/patroni
 if [ ! -e /dev/watchdog ]; then
   modprobe softdog || echo "pre-start: no softdog module" >&2
 fi
+# pre-start runs on deploy only, not after a VM reboot: have the OS load
+# softdog and hand /dev/watchdog to vcap on every boot.
+if lsmod | grep -q '^softdog'; then
+  echo softdog > /etc/modules-load.d/patroni-softdog.conf
+fi
+echo 'KERNEL=="watchdog*", OWNER="vcap", GROUP="vcap", MODE="0600"' > /etc/udev/rules.d/60-patroni-watchdog.rules
 if [ -e /dev/watchdog ]; then
   chown vcap:vcap /dev/watchdog
 <% if p('watchdog_mode').to_s.sub(/\Afalse\z/, 'off') == 'required' -%>

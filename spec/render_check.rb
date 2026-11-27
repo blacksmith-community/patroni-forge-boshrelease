@@ -108,6 +108,10 @@ end
   check("#{t} is valid bash") { bash_ok(save(File.basename(t), render('patroni', t, PATRONI))) }
 end
 check('pre-start required: fails without /dev/watchdog') { render('patroni', 'bin/pre-start', PATRONI).include?('exit 1') }
+check('pre-start: watchdog comes back on every boot') do
+  r = render('patroni', 'bin/pre-start', PATRONI)
+  r.include?('/etc/modules-load.d/') && r.include?('/etc/udev/rules.d/') && r.include?('OWNER="vcap"')
+end
 check('pre-start automatic: no exit 1') { !render('patroni', 'bin/pre-start', PATRONI.merge('watchdog_mode' => 'automatic')).include?('exit 1') }
 check('bpm.yml with watchdog: privileged + /dev/watchdog volume') do
   p0 = YAML.safe_load(render('patroni', 'config/bpm.yml', PATRONI))['processes'][0]
