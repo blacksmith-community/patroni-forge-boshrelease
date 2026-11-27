@@ -10,9 +10,22 @@ if [ ! -e /dev/watchdog ]; then
   modprobe softdog || echo "pre-start: no softdog module" >&2
 fi
 # pre-start runs on deploy only, not after a VM reboot: have the OS load
-# softdog and hand /dev/watchdog to vcap on every boot.
+# softdog and hand /dev/watchdog to vcap on every boot. The kernel package
+# blacklists softdog, which modules-load.d obeys; an explicit modprobe
+# does not.
 if lsmod | grep -q '^softdog'; then
-  echo softdog > /etc/modules-load.d/patroni-softdog.conf
+  cat > /etc/systemd/system/patroni-softdog.service <<'UNIT'
+[Unit]
+Description=Load softdog for the Patroni watchdog
+[Service]
+Type=oneshot
+ExecStart=/sbin/modprobe softdog
+[Install]
+WantedBy=multi-user.target
+UNIT
+  systemctl daemon-reload
+  systemctl enable -q patroni-softdog.service
+  rm -f /etc/modules-load.d/patroni-softdog.conf  # dev.6 wrote it; deny-listed
 fi
 echo 'KERNEL=="watchdog*", OWNER="vcap", GROUP="vcap", MODE="0600"' > /etc/udev/rules.d/60-patroni-watchdog.rules
 if [ -e /dev/watchdog ]; then
