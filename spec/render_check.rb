@@ -110,7 +110,7 @@ end
 check('pre-start required: fails without /dev/watchdog') { render('patroni', 'bin/pre-start', PATRONI).include?('exit 1') }
 check('pre-start: watchdog comes back on every boot') do
   r = render('patroni', 'bin/pre-start', PATRONI)
-  r.include?('ExecStart=/sbin/modprobe softdog') && r.include?('systemctl enable') && r.include?('/etc/udev/rules.d/') && r.include?('OWNER="vcap"')
+  r.include?('ExecStart=/sbin/modprobe softdog') && r.include?('systemctl enable') && r.include?('/etc/udev/rules.d/') && r.include?('OWNER="vcap"') && r.include?("\nsync\n")
 end
 check('pre-start automatic: no exit 1') { !render('patroni', 'bin/pre-start', PATRONI.merge('watchdog_mode' => 'automatic')).include?('exit 1') }
 check('bpm.yml with watchdog: privileged + /dev/watchdog volume') do

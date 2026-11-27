@@ -28,6 +28,8 @@ UNIT
   rm -f /etc/modules-load.d/patroni-softdog.conf  # dev.6 wrote it; deny-listed
 fi
 echo 'KERNEL=="watchdog*", OWNER="vcap", GROUP="vcap", MODE="0600"' > /etc/udev/rules.d/60-patroni-watchdog.rules
+# Flush now: a crash soon after a deploy otherwise leaves these files empty.
+sync
 if [ -e /dev/watchdog ]; then
   chown vcap:vcap /dev/watchdog
 <% if p('watchdog_mode').to_s.sub(/\Afalse\z/, 'off') == 'required' -%>
