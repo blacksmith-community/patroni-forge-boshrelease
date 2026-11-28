@@ -1,4 +1,6 @@
-# Percona Server for PostgreSQL 18 from its noble .debs, relocated.
+# Percona Server for PostgreSQL 18 from its .debs, relocated. The debs
+# link the OS's library versions, so the ones for the compiling
+# stemcell's release (noble or resolute) are used.
 # PostgreSQL finds lib/ and share/ relative to its binary, so the
 # unpacked usr/ tree is kept as is; bin_dir is usr/lib/postgresql/18/bin.
 # The stemcell lacks libpq5, libnuma1 and liburing2: they go into lib/,
@@ -6,10 +8,14 @@
 # libpqwalreceiver.so, which a streaming standby loads, links libpq).
 set -euo pipefail
 
+codename=$(. /etc/os-release && echo "${VERSION_CODENAME}")
+ls percona/*."${codename}"_amd64.deb ubuntu/"${codename}"/*.deb >/dev/null || {
+  echo "no debs for ${codename}" >&2; exit 1; }
+
 mkdir -p tools extra "${BOSH_INSTALL_TARGET}/lib"
 tar -xzf patchelf/patchelf-0.19.3-x86_64.tar.gz -C tools
-for deb in percona/*.deb; do dpkg -x "${deb}" "${BOSH_INSTALL_TARGET}"; done
-for deb in ubuntu/*.deb;  do dpkg -x "${deb}" extra; done
+for deb in percona/*."${codename}"_amd64.deb; do dpkg -x "${deb}" "${BOSH_INSTALL_TARGET}"; done
+for deb in ubuntu/"${codename}"/*.deb;        do dpkg -x "${deb}" extra; done
 
 cp -a extra/usr/lib/x86_64-linux-gnu/libnuma.so* \
       extra/usr/lib/x86_64-linux-gnu/liburing.so* \

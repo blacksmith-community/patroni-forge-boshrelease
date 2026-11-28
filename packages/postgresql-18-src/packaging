@@ -4,11 +4,20 @@
 # GSSAPI and PAM headers are not on the stemcell, so those are left out.
 set -euo pipefail
 
-tar -xjf postgresql/postgresql-18.7.tar.bz2
-cd postgresql-18.7
 # The stemcell has no pkg-config, which configure uses to find ICU.
 # Both must be non-empty, or configure falls back to pkg-config.
-export ICU_CFLAGS="-I/usr/include" ICU_LIBS="-licui18n -licuuc -licudata"
+if [ -e /usr/include/unicode/ucol.h ]; then
+  export ICU_CFLAGS="-I/usr/include" ICU_LIBS="-licui18n -licuuc -licudata"
+else
+  # The resolute stemcell has the ICU runtime but no headers: take them
+  # from the matching libicu-dev and link the runtime by its soname.
+  dpkg -x ubuntu/resolute/libicu-dev_78.2-2ubuntu1_amd64.deb icu
+  l=/usr/lib/x86_64-linux-gnu
+  export ICU_CFLAGS="-I${PWD}/icu/usr/include"
+  export ICU_LIBS="${l}/libicui18n.so.78 ${l}/libicuuc.so.78 ${l}/libicudata.so.78"
+fi
+tar -xjf postgresql/postgresql-18.7.tar.bz2
+cd postgresql-18.7
 ./configure --prefix="${BOSH_INSTALL_TARGET}" \
   --with-openssl --with-icu --with-libxml --with-libxslt --with-uuid=e2fs
 make -j"$(nproc)" world-bin

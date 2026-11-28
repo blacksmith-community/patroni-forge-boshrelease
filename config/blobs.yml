@@ -10,18 +10,36 @@ patroni/patroni-4.1.5-wheels-cp312-linux-x86_64.tar.gz:
 percona/libpq5_18.7.1-1+1.5.noble_amd64.deb:
   size: 423776
   sha: sha256:58175a98c22f7d8bad002e634ef69a33703371227caf403962c2f963e724cfb5
+percona/libpq5_18.7.1-1+1.5.resolute_amd64.deb:
+  size: 426030
+  sha: sha256:3b549e24ef57877b78389a28f01858bf1e593d8c02473f35f025853d961a51ca
 percona/percona-postgresql-18_18.7.1-1+1.5.noble_amd64.deb:
   size: 12323930
   sha: sha256:caa3309cd8838c865526b7bfadcb97e8838ad586f8764ff7ad42697ccb61b07d
+percona/percona-postgresql-18_18.7.1-1+1.5.resolute_amd64.deb:
+  size: 12496802
+  sha: sha256:fd44a9dabf5209755771e69a205c48c9122e897d48196a50f2063dfb6e085f12
 percona/percona-postgresql-client-18_18.7.1-1+1.5.noble_amd64.deb:
   size: 3877794
   sha: sha256:02e73fffa0a68a3096aadc2238901c18e03cd25db4d7a2738d50733484b074a9
+percona/percona-postgresql-client-18_18.7.1-1+1.5.resolute_amd64.deb:
+  size: 3901654
+  sha: sha256:f8380d9fad16cb12a54f19ffb550efa0b22d85ce6ae9513b0eb4bdaf9891867d
 postgresql/postgresql-18.7.tar.bz2:
   size: 23155657
   sha: sha256:441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd
-ubuntu/libnuma1_2.0.18-1ubuntu0.24.04.1_amd64.deb:
+ubuntu/noble/libnuma1_2.0.18-1ubuntu0.24.04.1_amd64.deb:
   size: 23396
   sha: sha256:f333b8edf6f0b705c19f2a67008194df66f7aab0fa2350dc98510569a033ff29
-ubuntu/liburing2_2.5-1build1_amd64.deb:
+ubuntu/noble/liburing2_2.5-1build1_amd64.deb:
   size: 21092
   sha: sha256:c2aef62accee92a06263c3ad4ef46132c13e409b54296c44792a20491830a7b0
+ubuntu/resolute/libicu-dev_78.2-2ubuntu1_amd64.deb:
+  size: 12529300
+  sha: sha256:335d24663b21e07b3850565d70d173399cf8b9bb59ad3be17bd5c98e9fadce0a
+ubuntu/resolute/libnuma1_2.0.19-1build1_amd64.deb:
+  size: 23654
+  sha: sha256:af7bc28b60948609a36719c249a89aef834812833909774538c19f9d984bef31
+ubuntu/resolute/liburing2_2.14-1_amd64.deb:
+  size: 25404
+  sha: sha256:c0f1ed55d2eaa6e5d1224513b787c71348c6ab983e9c4178a417a7ffac3a8a00
