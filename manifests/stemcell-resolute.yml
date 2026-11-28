@@ -1,0 +1,4 @@
+# Run on the ubuntu-resolute stemcell instead of noble.
+- type: replace
+  path: /stemcells/alias=default/os
+  value: ubuntu-resolute
