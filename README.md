@@ -13,7 +13,7 @@ ubuntu-noble or ubuntu-resolute, three VMs. Not for production; nothing here shi
   `patroni` (supervises PostgreSQL; `postgres_package` picks deb or src,
   `use_bpm` picks bpm or plain monit, `watchdog_mode` off/automatic/required).
 - Deployment: `manifests/patroni-spike.yml` with a vars file like
-  `manifests/vars-example.yml`; ops files `postgres-src.yml`,
+  `manifests/vars-example.yml`; ops files `patroni-bpm.yml`, `postgres-src.yml`,
   `stemcell-resolute.yml`, `watchdog-off.yml`. Clients connect to port 5000 on any node.
 
 `make check` renders the templates; `make dev` builds the tarball.

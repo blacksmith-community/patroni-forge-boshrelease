@@ -1,0 +1,4 @@
+# Run Patroni under bpm instead of straight from monit.
+- type: replace
+  path: /instance_groups/name=pg/jobs/name=patroni/properties/use_bpm
+  value: true
