@@ -5,7 +5,7 @@
 name: patroni-spike
 
 releases:
-- name: patroni-spike
+- name: patroni-forge
   version: latest
 - name: bpm
   version: 1.4.45
@@ -47,7 +47,7 @@ instance_groups:
   - name: bpm
     release: bpm
   - name: etcd
-    release: patroni-spike
+    release: patroni-forge
     provides:
       etcd: {as: etcd}
     consumes:
@@ -58,7 +58,7 @@ instance_groups:
         certificate: ((node_tls.certificate))
         private_key: ((node_tls.private_key))
   - name: patroni
-    release: patroni-spike
+    release: patroni-forge
     consumes:
       etcd: {from: etcd}
     properties:

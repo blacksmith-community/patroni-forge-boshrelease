@@ -1,6 +1,6 @@
 ---
-name: patroni-spike
+name: patroni-forge
 blobstore:
   provider: local
   options:
-    blobstore_path: /Users/norm/Projects/Tools/ocfp-studio/forges/patroni-spike/.blobstore
+    blobstore_path: /Users/norm/Projects/Tools/ocfp-studio/forges/patroni/.blobstore

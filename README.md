@@ -1,6 +1,6 @@
-# patroni-spike
+# patroni-forge
 
-Throwaway BOSH release for a PostgreSQL 18 high-availability spike:
+BOSH release for PostgreSQL 18 high availability, started as a spike:
 Patroni 4.1.5 + etcd 3.5.35 + HAProxy (from haproxy-boshrelease) on
 ubuntu-noble or ubuntu-resolute, three VMs. Not for production; nothing here ships as is.
 
@@ -15,6 +15,8 @@ ubuntu-noble or ubuntu-resolute, three VMs. Not for production; nothing here shi
 - Deployment: `manifests/patroni-spike.yml` with a vars file like
   `manifests/vars-example.yml`; ops files `patroni-bpm.yml`, `postgres-src.yml`,
   `stemcell-resolute.yml`, `watchdog-off.yml`. Clients connect to port 5000 on any node.
+  The deployment, its network and the Patroni/etcd scope keep the spike's
+  name, `patroni-spike`.
 
 `make check` renders the templates; `make dev` builds the tarball.
 Blobs live in a local blobstore (`.blobstore/`, not in git).

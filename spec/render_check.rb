@@ -11,7 +11,7 @@ require 'open3'
 T = Bosh::Template::Test
 ROOT = File.expand_path('..', __dir__)
 REL = T::ReleaseDir.new(ROOT)
-OUT = ARGV[0] || '/tmp/patroni-spike-render'
+OUT = ARGV[0] || '/tmp/patroni-forge-render'
 IPS = %w[10.0.0.11 10.0.0.12 10.0.0.13]
 FAILS = []
 
