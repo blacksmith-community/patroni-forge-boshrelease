@@ -1,0 +1,11 @@
+---
+name: python-3.12
+dependencies: []
+files:
+- python-3.12/compile-3.12.env
+- python-3.12/runtime-3.12.env
+- python-3.12/Python-3.12.16.tgz
+- python-3.12/setuptools-67.7.2.tar.gz
+- python-3.12/libffi-3.4.4.tar.gz
+- python-3.12/sqlite-autoconf-3450200.tar.gz
+- python-3.12/xz-5.6.3.tar.gz

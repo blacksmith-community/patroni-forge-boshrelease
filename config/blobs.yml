@@ -28,6 +28,21 @@ percona/percona-postgresql-client-18_18.7.1-1+1.5.resolute_amd64.deb:
 postgresql/postgresql-18.7.tar.bz2:
   size: 23155657
   sha: sha256:441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd
+python-3.12/Python-3.12.16.tgz:
+  size: 27310261
+  sha: sha256:710c3e75dac8b2f258d9cd0f76e5c4c2e9175fac9e249c98901552f7cf33b7dd
+python-3.12/libffi-3.4.4.tar.gz:
+  size: 1362394
+  sha: sha256:d66c56ad259a82cf2a9dfc408b32bf5da52371500b84745f7fb8b645712df676
+python-3.12/setuptools-67.7.2.tar.gz:
+  size: 2491608
+  sha: sha256:f104fa03692a2602fa0fec6c6a9e63b6c8a968de13e17c026957dd1f53d80990
+python-3.12/sqlite-autoconf-3450200.tar.gz:
+  size: 3234010
+  sha: sha256:bc9067442eedf3dd39989b5c5cfbfff37ae66cc9c99274e0c3052dc4d4a8f6ae
+python-3.12/xz-5.6.3.tar.gz:
+  size: 2279396
+  sha: sha256:b1d45295d3f71f25a4c9101bd7c8d16cb56348bbef3bbc738da0351e17c73317
 ubuntu/noble/libnuma1_2.0.18-1ubuntu0.24.04.1_amd64.deb:
   size: 23396
   sha: sha256:f333b8edf6f0b705c19f2a67008194df66f7aab0fa2350dc98510569a033ff29

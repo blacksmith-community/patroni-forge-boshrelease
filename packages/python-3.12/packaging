@@ -1,0 +1,82 @@
+# From bosh-package-python-release v0.36.0 (packages/python-3.12), with
+# file paths under python-3.12/ and the libffi flag below.
+set -e
+
+CPUS=$(grep -c ^processor /proc/cpuinfo)
+
+echo "Copying compile.env..."
+mkdir ${BOSH_INSTALL_TARGET}/bosh
+cp python-3.12/runtime-3.12.env ${BOSH_INSTALL_TARGET}/bosh/runtime.env
+cp python-3.12/compile-3.12.env ${BOSH_INSTALL_TARGET}/bosh/compile.env
+
+echo "Extracting python..."
+tar xzvf python-3.12/Python-3.12.*.tgz
+
+echo "Extracting libffi-3.4.4.tar.gz ..."
+if ! tar xpvf python-3.12/libffi-3.4.4.tar.gz ; then
+  echo "Failed extracting libffi-3.4.4.tar.gz ..."
+  exit 1
+fi
+
+echo "Installing libffi..."
+pushd libffi-3.4.4
+  # libffi 3.4.4 calls open_temp_exec_file without a prototype; GCC 14+
+  # (resolute has 15) makes that an error. Keep it a warning, as GCC 13
+  # on noble does.
+  ./configure --prefix="${BOSH_INSTALL_TARGET}"/extensions \
+    CFLAGS="-g -O2 -Wno-error=implicit-function-declaration"
+  make
+  make install
+popd
+
+echo "Extracting sqlite-autoconf-3450200.tar.gz ..."
+if ! tar xpvf python-3.12/sqlite-autoconf-3450200.tar.gz ; then
+  echo "Failed extracting sqlite-autoconf-3450200.tar.gz ..."
+  exit 1
+fi
+
+echo "Installing sqlite..."
+pushd sqlite-autoconf-3450200
+  ./configure --prefix="${BOSH_INSTALL_TARGET}"/extensions
+  make
+  make install
+popd
+
+echo "Extracting xz-5.6.3.tar.gz ..."
+if ! tar xpvf python-3.12/xz-5.6.3.tar.gz ; then
+  echo "Failed extracting xz-5.6.3.tar.gz ..."
+  exit 1
+fi
+
+echo "Installing xz..."
+pushd xz-5.6.3
+  ./configure --prefix="${BOSH_INSTALL_TARGET}"/extensions
+  make -j $CPUS 
+  make install
+popd
+
+export LDFLAGS=-L${BOSH_INSTALL_TARGET}/extensions/lib
+export CPPFLAGS="-I${BOSH_INSTALL_TARGET}/extensions/include"
+export PKG_CONFIG_PATH=${BOSH_INSTALL_TARGET}/extensions/lib/pkgconfig
+
+echo "Building python..."
+pushd Python-3.12.*
+  ./configure --prefix=$BOSH_INSTALL_TARGET --enable-loadable-sqlite-extensions --enable-optimizations --with-system-ffi
+  make -j $CPUS 
+  make install
+popd
+
+echo "Extracting setuptools..."
+tar xzvf python-3.12/setuptools-67.7.2.tar.gz
+
+echo "Creating the setuptools site packages..."
+mkdir -p $BOSH_INSTALL_TARGET/lib/python3.12/site-packages
+
+echo "Setting the PYTHONPATH with setuptools site packages..."
+export PYTHONPATH=$BOSH_INSTALL_TARGET/lib/python3.12/site-packages:$PYTHONPATH
+
+echo "Installing setuptools..."
+pushd setuptools-67.7.2
+  /var/vcap/packages/python-3.12/bin/python3 setup.py install --prefix=$BOSH_INSTALL_TARGET
+popd
+

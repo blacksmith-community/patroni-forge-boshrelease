@@ -6,7 +6,8 @@ ubuntu-noble or ubuntu-resolute, three VMs. Not for production; nothing here shi
 
 - Packages: `postgresql-18-deb` (Percona Server for PostgreSQL 18.7.1
   from its noble or resolute .debs, relocated), `postgresql-18-src` (upstream 18.7
-  from source), `python-3.12` (vendored from bosh-package-python-release),
+  from source), `python-3.12` (bosh-package-python-release's package, built from
+  source with a GCC 15 fix for libffi),
   `patroni` (pre-built wheels), `etcd` (upstream binaries).
 - Jobs: `etcd` (one member per VM, TLS with client certificates),
   `patroni` (supervises PostgreSQL; `postgres_package` picks deb or src,
