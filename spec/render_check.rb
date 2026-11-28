@@ -113,9 +113,11 @@ check('pre-start: watchdog comes back on every boot') do
   r.include?('ExecStart=/sbin/modprobe softdog') && r.include?('systemctl enable') && r.include?('/etc/udev/rules.d/') && r.include?('OWNER="vcap"') && r.include?("\nsync\n")
 end
 check('pre-start automatic: no exit 1') { !render('patroni', 'bin/pre-start', PATRONI.merge('watchdog_mode' => 'automatic')).include?('exit 1') }
-check('bpm.yml with watchdog: privileged + /dev/watchdog volume') do
+check('bpm.yml with watchdog: unprivileged, /dev/watchdog mounted as is, socket dir') do
   p0 = YAML.safe_load(render('patroni', 'config/bpm.yml', PATRONI))['processes'][0]
-  p0['unsafe']['privileged'] == true && p0['unsafe']['unrestricted_volumes'][0]['path'] == '/dev/watchdog'
+  v = p0['unsafe']['unrestricted_volumes'][0]
+  !p0['unsafe'].key?('privileged') && v['path'] == '/dev/watchdog' && v['mount_only'] == true &&
+    p0['additional_volumes'][0]['path'] == '/var/vcap/sys/run/patroni'
 end
 check('drain switches over from its own name') { render('patroni', 'bin/drain', PATRONI).include?('{"leader":"pg-1"}') }
 check('monit use_bpm=true starts through bpm') { monit('patroni', 'use_bpm' => true).include?('bpm start patroni') }

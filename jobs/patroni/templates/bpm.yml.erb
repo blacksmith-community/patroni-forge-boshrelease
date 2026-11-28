@@ -5,11 +5,16 @@ processes:
   persistent_disk: true
   ephemeral_disk: true
   shutdown_signal: TERM
+  additional_volumes:
+  # PostgreSQL's unix socket (unix_socket_directories in patroni.yml)
+  - path: /var/vcap/sys/run/patroni
+    writable: true
 <% unless p('watchdog_mode').to_s.sub(/\Afalse\z/, 'off') == 'off' -%>
-  # Spike question: can Patroni open the watchdog inside bpm's container?
+  # Spike question: can an unprivileged Patroni open the watchdog inside
+  # bpm's container? Privileged mode runs as root, which PostgreSQL refuses.
   unsafe:
-    privileged: true
     unrestricted_volumes:
     - path: /dev/watchdog
       writable: true
+      mount_only: true
 <% end -%>
