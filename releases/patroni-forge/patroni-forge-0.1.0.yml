@@ -1,0 +1,64 @@
+name: patroni-forge
+version: 0.1.0
+commit_hash: d476702
+uncommitted_changes: false
+jobs:
+- name: etcd
+  version: 0bb32cf22a8341075dcbc6b2e14dc0b285c13063d08106f6b705f0a7fe0145c4
+  fingerprint: 0bb32cf22a8341075dcbc6b2e14dc0b285c13063d08106f6b705f0a7fe0145c4
+  sha1: sha256:9fc4595afc516c1ff1195c85e1ca739ec90bb3800aa9d789a474dbc62181af15
+  packages:
+  - etcd
+- name: patroni
+  version: 3e3c850c479b027721b2f1b447596d357cc2f61c0a0afc5ae44c03972c45a513
+  fingerprint: 3e3c850c479b027721b2f1b447596d357cc2f61c0a0afc5ae44c03972c45a513
+  sha1: sha256:88eec3f5c822d9a7f119435cf537ef7a60d0c5e3cb3051c59d8c06e6d35999f7
+  packages:
+  - python-3.12
+  - patroni
+  - postgresql-18-deb
+  - postgresql-18-src
+- name: patroni-blacksmith-plans
+  version: 19c5f45e6a52627dfd675806b102daf5b8ced8b05d1bd2d23905e19af0f45e00
+  fingerprint: 19c5f45e6a52627dfd675806b102daf5b8ced8b05d1bd2d23905e19af0f45e00
+  sha1: sha256:940123a509cb140fea2520d94df127b8416abd7367799d1533d7c7f720059186
+  packages: []
+- name: pgbackrest
+  version: 8fe4fcd2f638c64274612cdcca25c7c63112a1ba5633e4839d02cae7ef7e3f4c
+  fingerprint: 8fe4fcd2f638c64274612cdcca25c7c63112a1ba5633e4839d02cae7ef7e3f4c
+  sha1: sha256:630392ea8fe1e821495bb79b386e8680e6d5dfa362f2d6f40bcc9f0107c1370e
+  packages:
+  - pgbackrest
+packages:
+- name: etcd
+  version: c0edbbb8fabbeba1a2c1b06d033bc40868699266f668e4e47b8c7939e6514268
+  fingerprint: c0edbbb8fabbeba1a2c1b06d033bc40868699266f668e4e47b8c7939e6514268
+  sha1: sha256:1ce009680e68606df6a728ff03ac434bac11a5d4aa95ea818461dbdcac35c20a
+  dependencies: []
+- name: patroni
+  version: d83cd1ad9f14f5925a0151e907239636ef2f126f2771d4bfc21bb77da7ecc30e
+  fingerprint: d83cd1ad9f14f5925a0151e907239636ef2f126f2771d4bfc21bb77da7ecc30e
+  sha1: sha256:14a4d6554cedf320c2e22e07f3b3317c73c083527a11a4a5266f98c94a41aed1
+  dependencies:
+  - python-3.12
+- name: pgbackrest
+  version: e12bc2de411a9e9378895d5b2651cbe974005273537abd2325a8e9f3dbb9686f
+  fingerprint: e12bc2de411a9e9378895d5b2651cbe974005273537abd2325a8e9f3dbb9686f
+  sha1: sha256:3f3d792d97248a5418ef165fa3c82aa7197efddddc94db0778f7460df4455903
+  dependencies: []
+- name: postgresql-18-deb
+  version: 5ce3371e741c7cae08ec24e93995b689687b2c74917042ad3036dbf4051c2970
+  fingerprint: 5ce3371e741c7cae08ec24e93995b689687b2c74917042ad3036dbf4051c2970
+  sha1: sha256:a5b447ed56e069ce75288381a1a7c088ad9a401283df9cf796443cce41a243da
+  dependencies: []
+- name: postgresql-18-src
+  version: 81b0eeb27987eec2eebad892044aaa3d018d0ea898cf230870166d4298a6c4a4
+  fingerprint: 81b0eeb27987eec2eebad892044aaa3d018d0ea898cf230870166d4298a6c4a4
+  sha1: sha256:c1aea3fbff4ce450768cadd72f8d1b46e8841954ab7f0eb82cf3b6b9bebdec2b
+  dependencies: []
+- name: python-3.12
+  version: 2d21e87d137de5126736e95da4c939eaf19fe2024d415ba5d0eb94763c09f772
+  fingerprint: 2d21e87d137de5126736e95da4c939eaf19fe2024d415ba5d0eb94763c09f772
+  sha1: sha256:ef2e3dde6bf6872d63b63e7589c73405487f09ebc5f4c5152c441ad25482f9b9
+  dependencies: []
+no_compression: false
