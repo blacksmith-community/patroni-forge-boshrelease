@@ -96,6 +96,8 @@ describe 'patroni-blacksmith-plans manifests' do
 
       it 'runs no pgbackrest without a repository' do
         expect(job_in(manifest, 'pgbackrest')).to be_nil
+        # The kit passes a null bucket when none is configured.
+        expect(job_in(render(plan, base.merge('pgbackrest' => { 's3' => nil })), 'pgbackrest')).to be_nil
       end
 
       it 'backs up to the S3 repository it is given, encrypted' do
