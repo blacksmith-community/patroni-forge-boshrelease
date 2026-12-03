@@ -61,6 +61,13 @@ describe 'patroni job' do
       expect(render('patroni', 'bin/pre-start', props)).to include('exit 1')
     end
 
+    # A leftover regular file at /dev/watchdog passes an existence test.
+    it 'checks for a character device, without opening it' do
+      r = render('patroni', 'bin/pre-start', props)
+      expect(r).to include('if [ -c /dev/watchdog ]; then')
+      expect(r).not_to match(%r{[<>] */dev/watchdog})
+    end
+
     it 'does not fail pre-start when automatic' do
       expect(render('patroni', 'bin/pre-start', props.merge('watchdog_mode' => 'automatic'))).not_to include('exit 1')
     end
