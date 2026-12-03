@@ -11,6 +11,10 @@ describe 'etcd job' do
     expect(c['client-transport-security']['client-cert-auth']).to be(true)
   end
 
+  it 'names the cluster token after the deployment' do
+    expect(yaml('etcd', 'config/etcd.conf.yml', props)['initial-cluster-token']).to eq('pg-deployment')
+  end
+
   it 'runs under bpm' do
     expect(yaml('etcd', 'config/bpm.yml', props)['processes'][0]['name']).to eq('etcd')
   end

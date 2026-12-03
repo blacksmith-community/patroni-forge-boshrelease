@@ -21,6 +21,11 @@ describe 'patroni job' do
       expect(c['restapi']['connect_address']).to eq('10.0.0.12:8008')
     end
 
+    it 'names the cluster after the deployment' do
+      expect(config['scope']).to eq('pg-deployment')
+      expect(config('scope' => 'other')['scope']).to eq('other')
+    end
+
     it 'uses the source build' do
       expect(config('postgres_package' => 'src')['postgresql']['bin_dir']).to eq('/var/vcap/packages/postgresql-18-src/bin')
     end

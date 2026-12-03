@@ -12,11 +12,10 @@ ubuntu-noble or ubuntu-resolute, three VMs. Not for production; nothing here shi
 - Jobs: `etcd` (one member per VM, TLS with client certificates),
   `patroni` (supervises PostgreSQL; `postgres_package` picks deb or src,
   `use_bpm` picks bpm or plain monit, `watchdog_mode` off/automatic/required).
-- Deployment: `manifests/patroni-spike.yml` with a vars file like
+- Deployment: `manifests/patroni.yml` with a vars file like
   `manifests/vars-example.yml`; ops files `patroni-bpm.yml`, `postgres-src.yml`,
   `stemcell-resolute.yml`, `watchdog-off.yml`. Clients connect to port 5000 on any node.
-  The deployment, its network and the Patroni/etcd scope keep the spike's
-  name, `patroni-spike`.
+  The Patroni scope and the etcd cluster token default to the deployment name.
 
 `make test` renders the templates and checks them; `make dev` builds the tarball.
 Blobs live in a local blobstore (`.blobstore/`, not in git).

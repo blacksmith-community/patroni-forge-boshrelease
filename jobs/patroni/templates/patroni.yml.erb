@@ -12,7 +12,7 @@
   me = spec.address
   peers = etcd.instances.map(&:address)
 -%>
-scope: <%= p('scope') %>
+scope: <%= p('scope', spec.deployment) %>
 name: pg-<%= spec.index %>
 
 log:

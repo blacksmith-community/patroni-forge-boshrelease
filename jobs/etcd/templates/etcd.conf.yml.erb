@@ -13,7 +13,7 @@ advertise-client-urls: https://<%= me %>:<%= client %>
 initial-advertise-peer-urls: https://<%= me %>:<%= peer %>
 initial-cluster: <%= cluster %>
 initial-cluster-state: new
-initial-cluster-token: <%= p('cluster_token') %>
+initial-cluster-token: <%= p('cluster_token', spec.deployment) %>
 client-transport-security:
   cert-file: <%= cfg %>/node.pem
   key-file: <%= cfg %>/node.key

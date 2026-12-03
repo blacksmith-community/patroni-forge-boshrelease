@@ -3,7 +3,7 @@ name: patroni
 
 description: >
   Patroni supervising PostgreSQL 18, with etcd (link) as the quorum store.
-  The PostgreSQL build is chosen by postgres_package. Throwaway spike job.
+  The PostgreSQL build is chosen by postgres_package.
 
 templates:
   patroni.yml.erb:      config/patroni.yml
@@ -30,8 +30,7 @@ consumes:
 
 properties:
   scope:
-    description: Patroni cluster name (etcd key prefix)
-    default: patroni-spike
+    description: Patroni cluster name, the etcd key prefix (default the deployment name)
   postgres_package:
     description: Which PostgreSQL build runs, deb (Percona 18.7.1) or src (upstream 18.7)
     default: deb

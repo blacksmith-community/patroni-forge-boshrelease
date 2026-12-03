@@ -34,8 +34,7 @@ properties:
     description: Peer port
     default: 2380
   cluster_token:
-    description: initial-cluster-token
-    default: patroni-spike
+    description: initial-cluster-token (default the deployment name)
   tls.ca:
     description: CA certificate (PEM) for client and peer verification
   tls.certificate:
