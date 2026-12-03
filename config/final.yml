@@ -1,6 +1,7 @@
 ---
 name: patroni-forge
 blobstore:
-  provider: local
+  provider: s3
   options:
-    blobstore_path: /Users/norm/Projects/Tools/ocfp-studio/forges/patroni/.blobstore
+    bucket_name: patroni-forge-boshrelease
+    credentials_source: env_or_profile

@@ -4,3 +4,4 @@ blobs/
 dev_releases/
 *.tgz
 *.tar.gz
+config/private.yml
