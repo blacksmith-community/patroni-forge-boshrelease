@@ -28,6 +28,12 @@ describe 'patroni job' do
       expect(c['postgresql']['connect_address']).to eq('id-1.pg.net.pg-deployment.bosh:5432')
     end
 
+    # A spread checkpoint held the first replicas of a new vulnscan
+    # cluster for about 95 s after CREATE DATABASE (lab, 2026-12-02).
+    it 'asks the leader for a fast checkpoint when a replica copies it' do
+      expect(config['postgresql']['basebackup']).to eq([{ 'checkpoint' => 'fast' }])
+    end
+
     # PostgreSQL refuses a host name with a CIDR mask; a name matches by
     # reverse and forward lookup (BOSH keeps every instance in /etc/hosts).
     it 'puts peer host names in pg_hba without a mask' do

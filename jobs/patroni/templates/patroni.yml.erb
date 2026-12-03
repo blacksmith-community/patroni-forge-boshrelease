@@ -107,6 +107,10 @@ postgresql:
     keep_data: true
     no_params: true
 <% end -%>
+  # A replica copied from the leader starts at once, not after a spread
+  # checkpoint (about 95 s after CREATE DATABASE in the lab).
+  basebackup:
+  - checkpoint: fast
   pg_hba:
   - local all all scram-sha-256
   # Patroni on a standby opens a replication connection to localhost.
