@@ -4,6 +4,14 @@ for d in /var/vcap/store/patroni /var/vcap/data/patroni /var/vcap/sys/run/patron
   mkdir -p "$d"; chown vcap:vcap "$d"
 done
 chmod 0700 /var/vcap/store/patroni
+
+# Keep the journal across reboots: after a watchdog reset or a crash, the
+# log of what led to it is otherwise gone.
+mkdir -p /etc/systemd/journald.conf.d /var/log/journal
+if ! grep -qs '^Storage=persistent' /etc/systemd/journald.conf.d/patroni.conf; then
+  printf '[Journal]\nStorage=persistent\n' > /etc/systemd/journald.conf.d/patroni.conf
+  systemctl restart systemd-journald
+fi
 <% unless p('watchdog_mode').to_s.sub(/\Afalse\z/, 'off') == 'off' -%>
 # Stemcell VMs have no hardware watchdog; the kernel's softdog module provides one.
 if [ ! -e /dev/watchdog ]; then

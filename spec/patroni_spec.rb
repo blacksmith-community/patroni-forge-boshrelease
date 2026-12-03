@@ -84,6 +84,14 @@ describe 'patroni job' do
       it("#{t} is valid bash") { expect(bash_ok?(render('patroni', t, props))).to be(true) }
     end
 
+    # A watchdog reset or crash otherwise loses the log of what led to it.
+    it 'pre-start keeps the journal on disk, whatever the watchdog mode' do
+      [props, props.merge('watchdog_mode' => 'off')].each do |p|
+        r = render('patroni', 'bin/pre-start', p)
+        expect(r).to include('/etc/systemd/journald.conf.d/', 'Storage=persistent', 'systemctl restart systemd-journald')
+      end
+    end
+
     it 'drain switches over from its own name' do
       expect(render('patroni', 'bin/drain', props)).to include('{"leader":"pg-1"}')
     end
