@@ -1,0 +1,14 @@
+#!/bin/bash
+set -eu
+for d in /var/vcap/data/pgbackrest /var/vcap/data/pgbackrest/lock /var/vcap/sys/log/pgbackrest; do
+  mkdir -p "$d"; chown vcap:vcap "$d"
+done
+# libpq ignores a password file that others can read.
+install -o vcap -g vcap -m 0600 /var/vcap/jobs/pgbackrest/config/pgpass /var/vcap/data/pgbackrest/pgpass
+
+cat > /etc/cron.d/pgbackrest <<'CRON'
+SHELL=/bin/bash
+<%= p('schedule.full') %> vcap /var/vcap/jobs/pgbackrest/bin/backup full >> /var/vcap/sys/log/pgbackrest/cron.log 2>&1
+<%= p('schedule.diff') %> vcap /var/vcap/jobs/pgbackrest/bin/backup diff >> /var/vcap/sys/log/pgbackrest/cron.log 2>&1
+CRON
+chmod 0644 /etc/cron.d/pgbackrest

@@ -1,0 +1,15 @@
+#!/bin/bash
+# Creates the stanza once this node is the leader, so WAL archiving
+# works from the start. A replica, or a node that finds no leader in
+# time, leaves it to bin/backup; this never fails the deploy.
+api=http://127.0.0.1:<%= p('api_port') %>
+code() { curl -s -o /dev/null -w '%{http_code}' --max-time 3 "${api}/$1" || true; }
+for _ in $(seq 1 60); do
+  [ "$(code health)" = 200 ] && break
+  sleep 5
+done
+if [ "$(code primary)" = 200 ]; then
+  sudo -u vcap /var/vcap/jobs/pgbackrest/bin/pgbackrest stanza-create ||
+    echo "post-start: stanza-create failed; bin/backup retries it" >&2
+fi
+exit 0

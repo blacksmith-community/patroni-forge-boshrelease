@@ -1,0 +1,73 @@
+---
+name: pgbackrest
+
+description: >
+  pgBackRest beside Patroni on each PostgreSQL VM: one S3 repository per
+  deployment, WAL archiving (Patroni switches it on when this job's link
+  is present), and scheduled backups that run only on the leader.
+
+templates:
+  pgbackrest.conf.erb:  config/pgbackrest.conf
+  repo-ca.pem.erb:      config/repo-ca.pem
+  pgpass.erb:           config/pgpass
+  pgbackrest.erb:       bin/pgbackrest
+  backup.erb:           bin/backup
+  pre-start.erb:        bin/pre-start
+  post-start.erb:       bin/post-start
+
+packages:
+- pgbackrest
+
+provides:
+- name: pgbackrest
+  type: pgbackrest
+
+properties:
+  stanza:
+    description: Stanza name (default the deployment name)
+  repo.path:
+    description: Path in the bucket (default /<deployment name>), so instances can share a bucket
+  repo.s3.endpoint:
+    description: S3 endpoint host name (pgBackRest talks to S3 over TLS only)
+  repo.s3.port:
+    description: S3 endpoint port
+    default: 443
+  repo.s3.bucket:
+    description: Bucket name
+  repo.s3.region:
+    description: Region; S3-compatible stores take any value
+    default: us-east-1
+  repo.s3.key:
+    description: Access key
+  repo.s3.secret:
+    description: Secret key
+  repo.s3.uri_style:
+    description: host (bucket.endpoint) or path (endpoint/bucket); local S3-compatible stores usually need path
+    default: host
+  repo.s3.verify_tls:
+    description: Verify the endpoint's certificate
+    default: true
+  repo.s3.ca:
+    description: CA certificate (PEM) of the endpoint, if it is not in the system store
+  repo.cipher_pass:
+    description: When set, the repository is encrypted (aes-256-cbc) with this passphrase
+  retention_full:
+    description: Full backups to keep
+    default: 2
+  schedule.full:
+    description: Cron schedule of full backups
+    default: "0 1 * * 0"
+  schedule.diff:
+    description: Cron schedule of differential backups
+    default: "0 1 * * 1-6"
+  postgres.port:
+    description: Port PostgreSQL listens on (its socket name)
+    default: 5432
+  postgres.username:
+    description: Superuser pgBackRest connects as
+    default: postgres
+  postgres.password:
+    description: Superuser password
+  api_port:
+    description: Patroni REST API port, for the leader check
+    default: 8008
