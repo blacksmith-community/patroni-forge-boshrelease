@@ -1,0 +1,24 @@
+# pgBackRest from Percona's .deb, relocated: one binary, bin/pgbackrest.
+# It links the OS's library versions (libxml2.so.2 on noble, .so.16 on
+# resolute), so the deb for the compiling stemcell's release is used.
+# lib/ holds what the stemcell lacks: libpq (its own copy, so the package
+# does not depend on which PostgreSQL build runs) and, on noble, libssh2.
+# pgBackRest links libssh2 for SFTP repositories whatever the repository
+# type; resolute's stemcell has it.
+set -euo pipefail
+
+codename=$(. /etc/os-release && echo "${VERSION_CODENAME}")
+ls percona/*."${codename}"_amd64.deb >/dev/null || { echo "no debs for ${codename}" >&2; exit 1; }
+
+mkdir -p tools unpacked "${BOSH_INSTALL_TARGET}/bin" "${BOSH_INSTALL_TARGET}/lib"
+tar -xzf patchelf/patchelf-0.19.3-x86_64.tar.gz -C tools
+dpkg -x percona/percona-pgbackrest_*."${codename}"_amd64.deb unpacked
+dpkg -x percona/libpq5_*."${codename}"_amd64.deb unpacked
+cp unpacked/usr/bin/pgbackrest "${BOSH_INSTALL_TARGET}/bin/"
+cp -a unpacked/usr/lib/x86_64-linux-gnu/libpq.so.5* "${BOSH_INSTALL_TARGET}/lib/"
+if [ "${codename}" = noble ]; then
+  dpkg -x ubuntu/noble/libssh2-1t64_*_amd64.deb unpacked
+  cp -a unpacked/usr/lib/x86_64-linux-gnu/libssh2.so.1* "${BOSH_INSTALL_TARGET}/lib/"
+fi
+
+tools/bin/patchelf --set-rpath "${BOSH_INSTALL_TARGET}/lib" "${BOSH_INSTALL_TARGET}/bin/pgbackrest"

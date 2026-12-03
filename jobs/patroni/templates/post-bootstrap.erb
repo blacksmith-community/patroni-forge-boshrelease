@@ -1,0 +1,43 @@
+#!/bin/bash
+# Patroni runs this once, after initdb on the first leader, with the
+# superuser's connection URL as $1 and PGPASSFILE set. It creates the
+# login roles clients get; the superuser never leaves the deployment.
+<%
+  users = p('users')
+  raise "patroni: users must be admin or vulnscan, got #{users}" unless %w[admin vulnscan].include?(users)
+  psql = p('postgres_package') == 'src' ? '/var/vcap/packages/postgresql-18-src/bin/psql' :
+         '/var/vcap/packages/postgresql-18-deb/usr/lib/postgresql/18/bin/psql'
+  lit = ->(s) { "'" + s.to_s.gsub("'", "''") + "'" }
+  if users == 'admin'
+    raise 'patroni: admin_password is required' if p('admin_password', '').to_s.empty?
+  else
+    roles = %w[migrate core read trivy grype]
+    roles.each { |r| raise "patroni: vulnscan_passwords.#{r} is required" if p('vulnscan_passwords', {})[r].to_s.empty? }
+  end
+-%>
+set -eu
+<%= psql %> -X -v ON_ERROR_STOP=1 "$1" <<'SQL'
+<% if users == 'admin' -%>
+-- Not a superuser: it cannot change what Patroni manages (ALTER SYSTEM,
+-- replication slots). createrole_self_grant lets the roles it creates
+-- own databases.
+CREATE ROLE admin LOGIN CREATEDB CREATEROLE PASSWORD <%= lit.(p('admin_password')) %>;
+<% else -%>
+-- vulnscan's database and roles (its docs/sql/postgres-users.sql). The
+-- migration role owns the database, creates the schemas and grants the
+-- other four their rights itself; nothing here can create roles.
+<% roles.each do |r| -%>
+CREATE ROLE vulnscan_<%= r %> LOGIN PASSWORD <%= lit.(p('vulnscan_passwords')[r]) %>;
+<% end -%>
+CREATE DATABASE vulnscan OWNER vulnscan_migrate;
+\connect vulnscan
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+<% end -%>
+SQL
+<% if_link('pgbackrest') do -%>
+# The stanza, so WAL archiving works from the first segment. This is the
+# one moment that is always on the leader; bin/backup retries it if the
+# repository cannot be reached now.
+/var/vcap/jobs/pgbackrest/bin/pgbackrest stanza-create ||
+  echo "post-bootstrap: stanza-create failed; bin/backup retries it" >&2
+<% end -%>

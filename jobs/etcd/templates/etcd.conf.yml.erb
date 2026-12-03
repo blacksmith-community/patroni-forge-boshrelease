@@ -1,19 +1,22 @@
 <%
   members = link('etcd').instances
   peer = p('peer_port'); client = p('client_port')
+  # Listen on the IP; advertise the address, the BOSH DNS name when DNS
+  # addresses are on, which the node certificate carries.
   me = spec.address
+  ip = spec.ip
   cluster = members.map { |m| "etcd-#{m.index}=https://#{m.address}:#{peer}" }.join(',')
   cfg = '/var/vcap/jobs/etcd/config'
 -%>
 name: etcd-<%= spec.index %>
 data-dir: /var/vcap/store/etcd/data
-listen-peer-urls: https://<%= me %>:<%= peer %>
-listen-client-urls: https://<%= me %>:<%= client %>
+listen-peer-urls: https://<%= ip %>:<%= peer %>
+listen-client-urls: https://<%= ip %>:<%= client %>
 advertise-client-urls: https://<%= me %>:<%= client %>
 initial-advertise-peer-urls: https://<%= me %>:<%= peer %>
 initial-cluster: <%= cluster %>
 initial-cluster-state: new
-initial-cluster-token: <%= p('cluster_token') %>
+initial-cluster-token: <%= p('cluster_token', spec.deployment) %>
 client-transport-security:
   cert-file: <%= cfg %>/node.pem
   key-file: <%= cfg %>/node.key

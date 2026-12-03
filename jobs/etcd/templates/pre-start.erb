@@ -1,0 +1,60 @@
+#!/bin/bash
+# Writes the config etcd runs with. A member whose data dir is empty while
+# the other members have quorum lost its data (a recreated disk): it is
+# removed and added again, and starts as a member of the existing cluster.
+set -eu
+<%
+  me = spec.address
+  peer_url = "https://#{me}:#{p('peer_port')}"
+  others = link('etcd').instances.reject { |m| m.address == me }
+                       .map { |m| "https://#{m.address}:#{p('client_port')}" }.join(',')
+-%>
+cfg=/var/vcap/jobs/etcd/config
+data=/var/vcap/store/etcd/data
+run=/var/vcap/data/etcd
+flag="${run}/rejoining"
+peer_url=<%= peer_url %>
+name=etcd-<%= spec.index %>
+
+mkdir -p "${run}"
+chown vcap:vcap "${run}"
+
+ctl() {
+  /var/vcap/packages/etcd/bin/etcdctl --endpoints=<%= others %> \
+    --cacert="${cfg}/ca.pem" --cert="${cfg}/node.pem" --key="${cfg}/node.key" \
+    --dial-timeout=3s --command-timeout=5s "$@"
+}
+
+state=new
+if [ -n "$(ls -A "${data}" 2>/dev/null)" ]; then
+  rm -f "${flag}"
+<% unless others.empty? -%>
+# member list needs a quorum of the other members; without one, this is
+# the first start of the cluster.
+elif members=$(ctl member list -w simple 2>/dev/null); then
+  # Fields: ID, STATUS, NAME, PEER ADDRS, CLIENT ADDRS, IS LEARNER
+  entry=$(echo "${members}" | awk -F', ' -v u="${peer_url}" '$4 == u')
+  id=$(echo "${entry}" | awk -F', ' '{print $1}')
+  member_name=$(echo "${entry}" | awk -F', ' '{print $3}')
+  if [ -n "${entry}" ] && [ -z "${member_name}" ] && [ ! -e "${flag}" ]; then
+    # Listed but never started: the cluster's first start is under way.
+    state=new
+  elif [ -n "${entry}" ] && [ -z "${member_name}" ]; then
+    # Added by an earlier rejoin that did not finish.
+    state=existing
+  else
+    if [ -n "${entry}" ]; then
+      echo "pre-start: ${name} has no data; removing member ${id} to rejoin" >&2
+      ctl member remove "${id}" >&2
+    fi
+    ctl member add "${name}" --peer-urls="${peer_url}" >&2
+    touch "${flag}"
+    state=existing
+  fi
+<% end -%>
+fi
+
+sed "s/^initial-cluster-state: new\$/initial-cluster-state: ${state}/" \
+  "${cfg}/etcd.conf.yml" > "${run}/etcd.conf.yml"
+chown vcap:vcap "${run}/etcd.conf.yml"
+chmod 0600 "${run}/etcd.conf.yml"

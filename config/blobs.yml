@@ -13,6 +13,12 @@ percona/libpq5_18.7.1-1+1.5.noble_amd64.deb:
 percona/libpq5_18.7.1-1+1.5.resolute_amd64.deb:
   size: 426030
   sha: sha256:3b549e24ef57877b78389a28f01858bf1e593d8c02473f35f025853d961a51ca
+percona/percona-pgbackrest_2.60.1-1+2.3.noble_amd64.deb:
+  size: 688746
+  sha: sha256:5e3ce2834d5a231959f5eba21687a68fc04cf887e8cdaf23e2705fc0666997f1
+percona/percona-pgbackrest_2.60.1-1+2.3.resolute_amd64.deb:
+  size: 698710
+  sha: sha256:f2eb30ec3314f7c729ee89fdb96327dd74614ca4b488df9a8620363382ae733b
 percona/percona-postgresql-18_18.7.1-1+1.5.noble_amd64.deb:
   size: 12323930
   sha: sha256:caa3309cd8838c865526b7bfadcb97e8838ad586f8764ff7ad42697ccb61b07d
@@ -46,6 +52,9 @@ python-3.12/xz-5.6.3.tar.gz:
 ubuntu/noble/libnuma1_2.0.18-1ubuntu0.24.04.1_amd64.deb:
   size: 23396
   sha: sha256:f333b8edf6f0b705c19f2a67008194df66f7aab0fa2350dc98510569a033ff29
+ubuntu/noble/libssh2-1t64_1.11.0-4.1ubuntu0.24.04.4_amd64.deb:
+  size: 121264
+  sha: sha256:c3008467513498b6db729b142ea01d766379797e67f9b9348c131d132678253c
 ubuntu/noble/liburing2_2.5-1build1_amd64.deb:
   size: 21092
   sha: sha256:c2aef62accee92a06263c3ad4ef46132c13e409b54296c44792a20491830a7b0

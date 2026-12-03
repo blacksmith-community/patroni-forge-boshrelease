@@ -1,8 +1,11 @@
 ---
-# Patroni spike: 3 VMs, each PostgreSQL 18 + Patroni + etcd member + HAProxy.
-# Clients connect to any node's HAProxy on 5000; it forwards to the leader's 5432.
-# Vars: network, azs, vm_type, persistent_disk_type, pg_ips (3 static IPs).
-name: patroni-spike
+# PostgreSQL 18 with Patroni, deployed with plain `bosh deploy`:
+# 3 VMs, each PostgreSQL 18 + Patroni + etcd member + HAProxy.
+# Clients connect to any node's HAProxy on 5432; it forwards to the leader's
+# PostgreSQL on 5433.
+# Vars: deployment_name, network, azs, vm_type, persistent_disk_type,
+# pg_ips (3 static IPs).
+name: ((deployment_name))
 
 releases:
 - name: patroni-forge
@@ -61,7 +64,10 @@ instance_groups:
     release: patroni-forge
     consumes:
       etcd: {from: etcd}
+    provides:
+      postgres: {as: postgres}
     properties:
+      backend_port: 5433
       postgres_package: deb
       use_bpm: false
       watchdog_mode: required
@@ -69,34 +75,33 @@ instance_groups:
       replication: {password: ((pg_replication_password))}
       rewind:      {password: ((pg_rewind_password))}
       api:         {password: ((patroni_api_password))}
+      admin_password: ((pg_admin_password))
       tls: *node_tls
   - name: haproxy
     release: haproxy
+    consumes:
+      tcp_backend: {from: postgres}
     properties:
       ha_proxy:
         disable_http: true
+        tcp_link_port: 5432
         tcp_link_check_port: 8008
         tcp_backend_config: |
           option httpchk GET /primary
           http-check expect status 200
           default-server fall 3 rise 2 on-marked-down shutdown-sessions
-        tcp:
-        - name: postgres
-          port: 5000
-          backend_port: 5432
-          backend_servers: ((pg_ips))
 
 variables:
-- name: spike_ca
+- name: patroni_ca
   type: certificate
   options:
     is_ca: true
-    common_name: patroni-spike-ca
+    common_name: patroni_ca
 - name: node_tls
   type: certificate
   options:
-    ca: spike_ca
-    common_name: patroni-spike
+    ca: patroni_ca
+    common_name: ((deployment_name))
     alternative_names: ((pg_ips))
     extended_key_usage: [server_auth, client_auth]
 - name: pg_superuser_password
@@ -106,4 +111,6 @@ variables:
 - name: pg_rewind_password
   type: password
 - name: patroni_api_password
+  type: password
+- name: pg_admin_password
   type: password

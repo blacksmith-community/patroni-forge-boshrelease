@@ -1,0 +1,10 @@
+---
+name: pgbackrest
+dependencies: []
+files:
+- percona/percona-pgbackrest_2.60.1-1+2.3.noble_amd64.deb
+- percona/percona-pgbackrest_2.60.1-1+2.3.resolute_amd64.deb
+- percona/libpq5_18.7.1-1+1.5.noble_amd64.deb
+- percona/libpq5_18.7.1-1+1.5.resolute_amd64.deb
+- ubuntu/noble/libssh2-1t64_1.11.0-4.1ubuntu0.24.04.4_amd64.deb
+- patchelf/patchelf-0.19.3-x86_64.tar.gz

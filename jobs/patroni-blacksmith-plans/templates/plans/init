@@ -1,0 +1,21 @@
+#!/bin/bash
+set -eu
+
+# The passwords bindings return live in vault, where credentials.yml can
+# read them; BOSH generates the rest. Both sets are made for every plan, so
+# one manifest serves both; post-bootstrap creates only the plan's roles.
+# A second run must not change a password the database already has.
+gen() {
+  safe exists "$CREDENTIALS/$1" || safe gen "$CREDENTIALS/$1" "$2"
+}
+
+gen admin password
+for role in migrate core read trivy grype; do
+  gen "vulnscan/${role}" password
+done
+<% if_p('pgbackrest.s3') do -%>
+# Encrypts the instance's backups; kept in vault, outside the deployment.
+gen pgbackrest cipher
+<% end -%>
+
+exit 0

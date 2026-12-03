@@ -1,0 +1,10 @@
+#!/bin/bash
+# Run from cron on every node: backs up only when this node is the
+# leader, so the schedule follows a failover. stanza-create does nothing
+# when the stanza exists, and makes up for a bootstrap that could not
+# reach the repository.
+set -eu
+code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://127.0.0.1:<%= p('api_port') %>/primary || true)
+[ "${code}" = 200 ] || exit 0
+/var/vcap/jobs/pgbackrest/bin/pgbackrest stanza-create
+/var/vcap/jobs/pgbackrest/bin/pgbackrest backup --type="${1:-diff}"

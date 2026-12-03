@@ -1,17 +1,17 @@
 .DEFAULT_GOAL := targets
-.PHONY: targets dev check clean
+.PHONY: targets dev test clean
 
 targets:
 	@echo "Available targets:"
 	@echo "  dev   - Create development release tarball"
-	@echo "  check - Render every job template and check it (needs the bosh-template gem)"
+	@echo "  test  - Render the job templates and check them (needs the bosh-template and rspec gems, and graft)"
 	@echo "  clean - Remove the dev release tarball"
 
 dev:
 	bosh create-release --force --tarball="$$PWD/patroni-forge-dev.tgz"
 
-check:
-	ruby spec/render_check.rb
+test:
+	ruby -e 'require "rspec/core"; exit RSpec::Core::Runner.run(["spec"])'
 
 clean:
 	rm -f patroni-forge-dev.tgz

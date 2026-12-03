@@ -1,0 +1,37 @@
+<%
+  %w[endpoint bucket secret].each do |k|
+    raise "pgbackrest: repo.s3.#{k} is required" if p("repo.s3.#{k}", '').to_s.empty?
+  end
+  stanza = p('stanza', spec.deployment)
+-%>
+[global]
+repo1-type=s3
+repo1-path=<%= p('repo.path', "/#{spec.deployment}") %>
+repo1-s3-bucket=<%= p('repo.s3.bucket') %>
+repo1-s3-endpoint=<%= p('repo.s3.endpoint') %>
+repo1-storage-port=<%= p('repo.s3.port') %>
+repo1-s3-region=<%= p('repo.s3.region') %>
+repo1-s3-key=<%= p('repo.s3.key') %>
+repo1-s3-key-secret=<%= p('repo.s3.secret') %>
+repo1-s3-uri-style=<%= p('repo.s3.uri_style') %>
+repo1-storage-verify-tls=<%= p('repo.s3.verify_tls') ? 'y' : 'n' %>
+<% if_p('repo.s3.ca') do -%>
+repo1-storage-ca-file=/var/vcap/jobs/pgbackrest/config/repo-ca.pem
+<% end -%>
+<% if_p('repo.cipher_pass') do |pass| -%>
+repo1-cipher-type=aes-256-cbc
+repo1-cipher-pass=<%= pass %>
+<% end -%>
+repo1-retention-full=<%= p('retention_full') %>
+compress-type=zst
+start-fast=y
+log-path=/var/vcap/sys/log/pgbackrest
+lock-path=/var/vcap/data/pgbackrest/lock
+log-level-console=info
+log-level-file=info
+
+[<%= stanza %>]
+pg1-path=/var/vcap/store/patroni/data
+pg1-port=<%= p('postgres.port') %>
+pg1-socket-path=/var/vcap/sys/run/patroni
+pg1-user=<%= p('postgres.username') %>

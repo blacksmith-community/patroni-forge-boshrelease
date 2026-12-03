@@ -4,8 +4,16 @@ for d in /var/vcap/store/patroni /var/vcap/data/patroni /var/vcap/sys/run/patron
   mkdir -p "$d"; chown vcap:vcap "$d"
 done
 chmod 0700 /var/vcap/store/patroni
+
+# Keep the journal across reboots: after a watchdog reset or a crash, the
+# log of what led to it is otherwise gone.
+mkdir -p /etc/systemd/journald.conf.d /var/log/journal
+if ! grep -qs '^Storage=persistent' /etc/systemd/journald.conf.d/patroni.conf; then
+  printf '[Journal]\nStorage=persistent\n' > /etc/systemd/journald.conf.d/patroni.conf
+  systemctl restart systemd-journald
+fi
 <% unless p('watchdog_mode').to_s.sub(/\Afalse\z/, 'off') == 'off' -%>
-# Spike question: does the stemcell kernel have softdog, or is there a hardware watchdog?
+# Stemcell VMs have no hardware watchdog; the kernel's softdog module provides one.
 if [ ! -e /dev/watchdog ]; then
   modprobe softdog || echo "pre-start: no softdog module" >&2
 fi
@@ -30,11 +38,13 @@ fi
 echo 'KERNEL=="watchdog*", OWNER="vcap", GROUP="vcap", MODE="0600"' > /etc/udev/rules.d/60-patroni-watchdog.rules
 # Flush now: a crash soon after a deploy otherwise leaves these files empty.
 sync
-if [ -e /dev/watchdog ]; then
+# Checked without opening it: opening starts the timer, and softdog keeps
+# counting after an unexpected close, so the VM would reset.
+if [ -c /dev/watchdog ]; then
   chown vcap:vcap /dev/watchdog
 <% if p('watchdog_mode').to_s.sub(/\Afalse\z/, 'off') == 'required' -%>
 else
-  echo "pre-start: watchdog_mode required but /dev/watchdog is missing" >&2
+  echo "pre-start: watchdog_mode required but /dev/watchdog is not a watchdog device" >&2
   exit 1
 <% end -%>
 fi

@@ -1,5 +1,6 @@
-# Placeholder values for render checks; step 3 picks the real network and IPs.
-network: patroni-spike
+# Placeholder values for manifests/patroni.yml.
+deployment_name: patroni
+network: patroni
 azs: [z1]
 vm_type: default
 persistent_disk_type: default

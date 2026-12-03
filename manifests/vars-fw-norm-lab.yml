@@ -1,4 +1,9 @@
 # fw-norm-lab, ocf director: network from the patroni-spike named cloud config.
+# The running deployment keeps its name. Its CA is the old `spike_ca`
+# variable: deploying it with this manifest generates `patroni_ca` and new
+# node certificates, and a rolling update with two CAs splits etcd and
+# replication. Stop it first, or keep the old variable name in an ops file.
+deployment_name: patroni-spike
 network: patroni-spike
 azs: [ocfp-lab-nabramovitz-ocf-z1]
 vm_type: ocfp-lab-nabramovitz-ocf.blacksmith.vm-postgres-medium

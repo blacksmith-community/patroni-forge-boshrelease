@@ -10,9 +10,12 @@
   etcd = link('etcd')
   cfg = '/var/vcap/jobs/patroni/config'
   me = spec.address
+  pg_port = p('backend_port', nil) || p('port')
+  pgbackrest = nil
+  if_link('pgbackrest') { pgbackrest = '/var/vcap/jobs/pgbackrest/bin/pgbackrest' }
   peers = etcd.instances.map(&:address)
 -%>
-scope: <%= p('scope') %>
+scope: <%= p('scope', spec.deployment) %>
 name: pg-<%= spec.index %>
 
 log:
@@ -54,14 +57,19 @@ bootstrap:
         max_wal_senders: 10
         max_replication_slots: 10
         password_encryption: scram-sha-256
+  # The builtin locale provider (PostgreSQL 17+) sorts the same on every
+  # glibc and ICU, so a stemcell OS change needs no collation refresh.
+  post_bootstrap: /var/vcap/jobs/patroni/bin/post-bootstrap
   initdb:
   - encoding: UTF8
+  - locale-provider: builtin
+  - builtin-locale: C.UTF-8
   - locale: C.UTF-8
   - data-checksums
 
 postgresql:
-  listen: 0.0.0.0:<%= p('port') %>
-  connect_address: <%= me %>:<%= p('port') %>
+  listen: 0.0.0.0:<%= pg_port %>
+  connect_address: <%= me %>:<%= pg_port %>
   data_dir: /var/vcap/store/patroni/data
   bin_dir: <%= bin_dir %>
   pgpass: /var/vcap/data/patroni/pgpass
@@ -73,24 +81,43 @@ postgresql:
       username: <%= p('replication.username') %>
       password: <%= p('replication.password').to_json %>
       sslmode: verify-ca
-      sslrootcert: <%= cfg %>/ca.pem
+      sslrootcert: <%= cfg %>/pg-ca.pem
     rewind:
       username: <%= p('rewind.username') %>
       password: <%= p('rewind.password').to_json %>
       sslmode: verify-ca
-      sslrootcert: <%= cfg %>/ca.pem
+      sslrootcert: <%= cfg %>/pg-ca.pem
   parameters:
     unix_socket_directories: /var/vcap/sys/run/patroni
     ssl: "on"
-    ssl_cert_file: <%= cfg %>/node.pem
-    ssl_key_file: <%= cfg %>/node.key
-    ssl_ca_file: <%= cfg %>/ca.pem
+    ssl_cert_file: <%= cfg %>/pg.pem
+    ssl_key_file: <%= cfg %>/pg.key
+    ssl_ca_file: <%= cfg %>/pg-ca.pem
+<% if p('users') == 'admin' -%>
+    createrole_self_grant: "set, inherit"
+<% end -%>
+<% if pgbackrest -%>
+    archive_mode: "on"
+    archive_command: <%= "#{pgbackrest} archive-push %p".to_json %>
+  recovery_conf:
+    restore_command: <%= "#{pgbackrest} archive-get %f \"%p\"".to_json %>
+  create_replica_methods: [pgbackrest, basebackup]
+  pgbackrest:
+    command: <%= "#{pgbackrest} --delta restore".to_json %>
+    keep_data: true
+    no_params: true
+<% end -%>
+  # A replica copied from the leader starts at once, not after a spread
+  # checkpoint (about 95 s after CREATE DATABASE in the lab).
+  basebackup:
+  - checkpoint: fast
   pg_hba:
   - local all all scram-sha-256
   # Patroni on a standby opens a replication connection to localhost.
   - hostssl replication <%= p('replication.username') %> 127.0.0.1/32 scram-sha-256
 <% peers.each do |a| -%>
-  - hostssl replication <%= p('replication.username') %> <%= a %>/32 scram-sha-256
+  # An IP takes a mask; a host name (BOSH DNS) must not have one.
+  - hostssl replication <%= p('replication.username') %> <%= a =~ /\A[\d.]+\z/ ? "#{a}/32" : a %> scram-sha-256
 <% end -%>
   - hostssl all all 0.0.0.0/0 scram-sha-256
 

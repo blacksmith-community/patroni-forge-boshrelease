@@ -1,0 +1,8 @@
+#!/bin/bash
+# pgBackRest with this deployment's config and stanza. Patroni's
+# archive_command, restore_command and replica method call it as vcap;
+# run it as vcap by hand too: sudo -u vcap /var/vcap/jobs/pgbackrest/bin/pgbackrest info
+export PGPASSFILE=/var/vcap/data/pgbackrest/pgpass
+exec /var/vcap/packages/pgbackrest/bin/pgbackrest \
+  --config=/var/vcap/jobs/pgbackrest/config/pgbackrest.conf \
+  --stanza=<%= p('stanza', spec.deployment) %> "$@"
