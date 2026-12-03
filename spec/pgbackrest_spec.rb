@@ -88,10 +88,11 @@ describe 'pgbackrest job' do
     expect(bash_ok?(r)).to be(true)
   end
 
-  it 'creates the stanza in post-start' do
-    r = render('pgbackrest', 'bin/post-start', props, links: [])
-    expect(r).to include('stanza-create')
-    expect(bash_ok?(r)).to be(true)
+  # Patroni's post-bootstrap creates the stanza; a post-start here waited
+  # for a leader that a new cluster does not have yet.
+  it 'has no post-start' do
+    spec = YAML.safe_load(File.read(File.expand_path('../jobs/pgbackrest/spec', __dir__)))
+    expect(spec['templates'].values).not_to include('bin/post-start')
   end
 
   # Runs bin/backup with a stub curl (the leader check) and a stub wrapper.

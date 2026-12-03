@@ -13,7 +13,6 @@ templates:
   pgbackrest.erb:       bin/pgbackrest
   backup.erb:           bin/backup
   pre-start.erb:        bin/pre-start
-  post-start.erb:       bin/post-start
 
 packages:
 - pgbackrest

@@ -34,3 +34,10 @@ CREATE DATABASE vulnscan OWNER vulnscan_migrate;
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 <% end -%>
 SQL
+<% if_link('pgbackrest') do -%>
+# The stanza, so WAL archiving works from the first segment. This is the
+# one moment that is always on the leader; bin/backup retries it if the
+# repository cannot be reached now.
+/var/vcap/jobs/pgbackrest/bin/pgbackrest stanza-create ||
+  echo "post-bootstrap: stanza-create failed; bin/backup retries it" >&2
+<% end -%>

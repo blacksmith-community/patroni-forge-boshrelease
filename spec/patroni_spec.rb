@@ -133,6 +133,27 @@ describe 'patroni job' do
       expect(p['parameters']).not_to include('archive_mode', 'archive_command')
       expect(p).not_to include('recovery_conf', 'create_replica_methods', 'pgbackrest')
     end
+
+    # A new cluster's first leader is only known once every etcd member
+    # is up, long after the first nodes' post-starts have given up; the
+    # bootstrap is the one moment that is always on the leader.
+    context 'post-bootstrap' do
+      let(:pb) { render('patroni', 'bin/post-bootstrap', props.merge('admin_password' => 'A'), links: [etcd_link, pgbr]) }
+
+      it 'creates the stanza after the roles, so archiving works from the start' do
+        expect(pb).to include("#{w} stanza-create")
+        expect(pb.index("#{w} stanza-create")).to be > pb.rindex('SQL')
+        expect(bash_ok?(pb)).to be(true)
+      end
+
+      it 'does not fail the bootstrap when the repository is unreachable' do
+        expect(pb).to match(/#{Regexp.escape(w)} stanza-create \|\|/)
+      end
+
+      it 'creates no stanza without the link' do
+        expect(render('patroni', 'bin/post-bootstrap', props.merge('admin_password' => 'A'))).not_to include('stanza-create')
+      end
+    end
   end
 
   context 'watchdog' do
