@@ -54,8 +54,12 @@ bootstrap:
         max_wal_senders: 10
         max_replication_slots: 10
         password_encryption: scram-sha-256
+  # The builtin locale provider (PostgreSQL 17+) sorts the same on every
+  # glibc and ICU, so a stemcell OS change needs no collation refresh.
   initdb:
   - encoding: UTF8
+  - locale-provider: builtin
+  - builtin-locale: C.UTF-8
   - locale: C.UTF-8
   - data-checksums
 

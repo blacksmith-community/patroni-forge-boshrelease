@@ -26,6 +26,15 @@ describe 'patroni job' do
       expect(config('scope' => 'other')['scope']).to eq('other')
     end
 
+    # The builtin provider does not depend on glibc or ICU, so moving the
+    # stemcell from noble to resolute does not change sort order.
+    it 'initializes with the builtin C.UTF-8 locale and checksums' do
+      expect(config['bootstrap']['initdb']).to eq(
+        [{ 'encoding' => 'UTF8' }, { 'locale-provider' => 'builtin' },
+         { 'builtin-locale' => 'C.UTF-8' }, { 'locale' => 'C.UTF-8' }, 'data-checksums']
+      )
+    end
+
     it 'uses the source build' do
       expect(config('postgres_package' => 'src')['postgresql']['bin_dir']).to eq('/var/vcap/packages/postgresql-18-src/bin')
     end
