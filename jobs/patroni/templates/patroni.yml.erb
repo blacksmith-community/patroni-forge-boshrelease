@@ -112,7 +112,8 @@ postgresql:
   # Patroni on a standby opens a replication connection to localhost.
   - hostssl replication <%= p('replication.username') %> 127.0.0.1/32 scram-sha-256
 <% peers.each do |a| -%>
-  - hostssl replication <%= p('replication.username') %> <%= a %>/32 scram-sha-256
+  # An IP takes a mask; a host name (BOSH DNS) must not have one.
+  - hostssl replication <%= p('replication.username') %> <%= a =~ /\A[\d.]+\z/ ? "#{a}/32" : a %> scram-sha-256
 <% end -%>
   - hostssl all all 0.0.0.0/0 scram-sha-256
 

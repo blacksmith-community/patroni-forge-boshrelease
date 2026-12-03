@@ -28,6 +28,16 @@ describe 'patroni job' do
       expect(c['postgresql']['connect_address']).to eq('id-1.pg.net.pg-deployment.bosh:5432')
     end
 
+    # PostgreSQL refuses a host name with a CIDR mask; a name matches by
+    # reverse and forward lookup (BOSH keeps every instance in /etc/hosts).
+    it 'puts peer host names in pg_hba without a mask' do
+      hba = yaml('patroni', 'config/patroni.yml', props, dns: true)['postgresql']['pg_hba']
+      ForgeSpec::DNS.each do |d|
+        expect(hba).to include("hostssl replication replicator #{d} scram-sha-256")
+      end
+      expect(hba.grep(%r{\.bosh/})).to be_empty
+    end
+
     it 'names the cluster after the deployment' do
       expect(config['scope']).to eq('pg-deployment')
       expect(config('scope' => 'other')['scope']).to eq('other')
