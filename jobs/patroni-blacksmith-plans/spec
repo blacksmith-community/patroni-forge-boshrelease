@@ -1,0 +1,126 @@
+name: patroni-blacksmith-plans
+
+packages: []
+
+templates:
+  bin/configure-blacksmith: bin/configure-blacksmith
+
+  plans/service.yml: plans/service.yml
+  plans/init:        plans/init
+
+  plans/standalone/manifest.yml:             plans/standalone/manifest.yml
+  plans/standalone/credentials-admin.yml:    plans/standalone/credentials-admin.yml
+  plans/standalone/credentials-vulnscan.yml: plans/standalone/credentials-vulnscan.yml
+
+  plans/cluster/manifest.yml:                plans/cluster/manifest.yml
+  plans/cluster/credentials-admin.yml:       plans/cluster/credentials-admin.yml
+  plans/cluster/credentials-vulnscan.yml:    plans/cluster/credentials-vulnscan.yml
+
+properties:
+  environment:
+    description: "The environment name of the Blacksmith deployment"
+
+  bosh_env:
+    description: "The environment name of the BOSH director that deploys the service instances"
+
+  stemcell_os:
+    description: "Stemcell OS for service instance deployments (ubuntu-noble or ubuntu-resolute)"
+    default: ubuntu-noble
+
+  stemcell_version:
+    description: "Stemcell version for service instance deployments"
+    default: latest
+
+  postgres_package:
+    description: "PostgreSQL build the instances run: deb (Percona Server for PostgreSQL) or src (upstream, built from source)"
+    default: deb
+
+  pgbackrest.s3:
+    description: |
+      The S3-compatible bucket pgBackRest keeps backups and WAL in, one path
+      per instance. Unset: no backups and no WAL archive. Keys: endpoint,
+      bucket, key, secret (required); port (443), region (us-east-1),
+      uri_style (host; path for most local stores), verify_tls (true),
+      ca (PEM, if the endpoint's CA is not in the system store).
+
+  haproxy_release.version:
+    description: "Version of haproxy-boshrelease that cluster instances use"
+    default: "17.1.0+3.2.28"
+
+  haproxy_release.url:
+    description: "URL of the haproxy-boshrelease tarball"
+    default: "https://bosh.io/d/github.com/cloudfoundry/haproxy-boshrelease?v=17.1.0%2B3.2.28"
+
+  haproxy_release.sha1:
+    description: "Checksum of the haproxy-boshrelease tarball"
+    default: "2a556f5bda8a6b93404a293be6e39093db0200e8"
+
+  bpm_release.version:
+    description: "Version of the bpm release that service instance deployments use"
+    default: "1.4.45"
+
+  bpm_release.url:
+    description: "URL of the bpm release tarball"
+    default: "https://bosh.io/d/github.com/cloudfoundry/bpm-release?v=1.4.45"
+
+  bpm_release.sha1:
+    description: "Checksum of the bpm release tarball"
+    default: "a55efce54eac3062fcab281efcbcf64a709cedec"
+
+  service.id:
+    description: "Machine-friendly name for this service."
+    default: patroni
+
+  service.name:
+    description: "Human-friendly name for this service, to be displayed in the Cloud Foundry marketplace."
+    default: patroni
+
+  service.description:
+    description: "A description for this service, to be displayed in the Cloud Foundry marketplace."
+    default: "A dedicated PostgreSQL 18 instance, managed by Patroni."
+
+  service.tags:
+    description: "List of tags to apply to service instances."
+    default: [blacksmith, dedicated, postgresql, patroni]
+
+  service.limit:
+    description: "A global limit on the number of patroni services (regardless of the plan); 0 = unlimited."
+    default: 0
+
+  plans:
+    description: |
+      A map of plans, keyed by plan id.  i.e.:
+
+        single:
+          name: standalone
+          description: A single PostgreSQL 18 server, with no replication
+          limit: 7
+          type: standalone
+
+        ha:
+          name: cluster
+          description: A 3-node PostgreSQL 18 cluster with automatic failover
+          limit: 4
+          type: cluster
+
+        vulnscan:
+          name: vulnscan
+          description: A 3-node PostgreSQL 18 cluster with vulnscan's database and roles
+          limit: 1
+          type: cluster
+          users: vulnscan
+
+      Keys:
+        name, description, limit   marketplace entry; limit 0 = unlimited
+        type            standalone (1 node) or cluster (3 nodes, HAProxy on each)
+        users           admin (an admin role with CREATEDB CREATEROLE; the default)
+                        or vulnscan (vulnscan's database and five roles, no admin)
+        vm_type         VM type (default: default)
+        network         network name (default: patroni-service)
+        azs             list of AZs (default: [z1])
+        disk            persistent disk in MB (default: 10240)
+        disk_type       persistent disk type from the cloud config; wins over disk
+        synchronous_mode_strict   cluster only: refuse writes without a synchronous standby (default: false)
+        backup_retention          full backups to keep (default: 2)
+
+      Clients always connect with TLS.

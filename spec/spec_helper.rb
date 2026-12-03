@@ -58,3 +58,23 @@ module ForgeSpec
 end
 
 RSpec.configure { |c| c.include ForgeSpec }
+
+# Plans job helpers. The director gives templates spec.release; the
+# bosh-template test InstanceSpec has no release, so this adds one.
+module PlansSpec
+  ReleaseSpec = Struct.new(:version) do
+    def to_h
+      ForgeSpec::T::InstanceSpec.new.to_h.merge('release' => { 'name' => 'patroni-forge', 'version' => version })
+    end
+  end
+
+  def plans_job
+    release.job('patroni-blacksmith-plans')
+  end
+
+  def plan_render(tpl, props)
+    plans_job.template(tpl).render(props, spec: ReleaseSpec.new('0.1.0'))
+  end
+end
+
+RSpec.configure { |c| c.include PlansSpec }

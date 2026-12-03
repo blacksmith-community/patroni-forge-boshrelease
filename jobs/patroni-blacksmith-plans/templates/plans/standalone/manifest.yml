@@ -1,0 +1,153 @@
+<%
+  require 'json'
+  q = ->(v) { v.to_s.to_json }
+-%>
+---
+meta:
+  size: default
+  environment: <%= p('environment') %>
+  bosh_env: <%= p('bosh_env') %>
+  default:
+    azs: [ z1 ]
+  # Both sets exist for every instance (init); the plan's users pick one.
+  passwords:
+    admin: (( vault $CREDENTIALS "/admin:password" ))
+    vulnscan:
+      migrate: (( vault $CREDENTIALS "/vulnscan/migrate:password" ))
+      core: (( vault $CREDENTIALS "/vulnscan/core:password" ))
+      read: (( vault $CREDENTIALS "/vulnscan/read:password" ))
+      trivy: (( vault $CREDENTIALS "/vulnscan/trivy:password" ))
+      grype: (( vault $CREDENTIALS "/vulnscan/grype:password" ))
+
+# Certificates carry BOSH DNS names (a link gives no IPs), so instance
+# addresses are names.
+features:
+  use_dns_addresses: true
+
+variables:
+# etcd and Patroni peers trust only their own deployment's CA, so a node of
+# another instance cannot join this cluster.
+- name: patroni_ca
+  type: certificate
+  options:
+    is_ca: true
+    common_name: patroni_ca
+- name: patroni_node_tls
+  type: certificate
+  options:
+    ca: patroni_ca
+    common_name: patroni_node
+    alternative_names: [ localhost ]
+    extended_key_usage: [ server_auth, client_auth ]
+  consumes:
+    alternative_name:
+      from: patroni-san
+      properties: { wildcard: true }
+# Clients verify PostgreSQL against the services CA, by the binding host.
+- name: postgres_server_tls
+  type: certificate
+  options:
+    ca: (( concat "/" meta.bosh_env "-bosh/" meta.environment "-blacksmith/blacksmith_services_ca" ))
+    common_name: (( concat meta.environment "-patroni.bosh" ))
+    alternative_names: [ localhost ]
+  consumes:
+    alternative_name:
+      from: patroni-san
+      properties: { wildcard: true }
+- name: pg_superuser_password
+  type: password
+- name: pg_replication_password
+  type: password
+- name: pg_rewind_password
+  type: password
+- name: patroni_api_password
+  type: password
+
+releases:
+- name: patroni-forge
+  version: <%= q.(spec.release.version) %>
+- name: bpm
+  version: <%= q.(p('bpm_release.version')) %>
+  url: <%= q.(p('bpm_release.url')) %>
+  sha1: <%= q.(p('bpm_release.sha1')) %>
+
+stemcells:
+- alias: default
+  os: <%= p('stemcell_os') %>
+  version: <%= q.(p('stemcell_version')) %>
+
+update:
+  canaries: 1
+  canary_watch_time: 10000-600000
+  update_watch_time: 10000-600000
+  max_in_flight: 1
+  serial: false
+
+instance_groups:
+- name: pg
+  instances: 1
+  azs: (( grab meta.azs || meta.default.azs ))
+  networks: [ { name: (( grab meta.net || "patroni-service" )) } ]
+  stemcell: default
+  vm_type: (( grab meta.size ))
+  .: (( inject meta.disk_config ))
+  jobs:
+  - name: bpm
+    release: bpm
+  - name: etcd
+    release: patroni-forge
+    provides:
+      etcd: { as: etcd }
+    consumes:
+      etcd: { from: etcd }
+    properties:
+      tls:
+        ca: ((patroni_node_tls.ca))
+        certificate: ((patroni_node_tls.certificate))
+        private_key: ((patroni_node_tls.private_key))
+  - name: patroni
+    release: patroni-forge
+    consumes:
+      etcd: { from: etcd }
+    provides:
+      patroni-san:
+        as: patroni-san
+        ip_addresses: false
+    custom_provider_definitions:
+    - name: patroni-san
+      type: address
+    properties:
+      port: 5432
+      postgres_package: <%= q.(p('postgres_package')) %>
+      # One node: nothing to fail over to, so no watchdog and no
+      # synchronous standby. Patroni still restarts PostgreSQL and runs
+      # the same bootstrap and pgBackRest wiring as the cluster.
+      watchdog_mode: "off"
+      synchronous_mode: false
+      users: (( grab meta.users || "admin" ))
+      admin_password: (( grab meta.passwords.admin ))
+      vulnscan_passwords: (( grab meta.passwords.vulnscan ))
+      superuser:   { password: ((pg_superuser_password)) }
+      replication: { password: ((pg_replication_password)) }
+      rewind:      { password: ((pg_rewind_password)) }
+      api:         { password: ((patroni_api_password)) }
+      tls:
+        ca: ((patroni_node_tls.ca))
+        certificate: ((patroni_node_tls.certificate))
+        private_key: ((patroni_node_tls.private_key))
+      postgres_tls:
+        ca: ((postgres_server_tls.ca))
+        certificate: ((postgres_server_tls.certificate))
+        private_key: ((postgres_server_tls.private_key))
+<% if_p('pgbackrest.s3') do |s3| -%>
+  - name: pgbackrest
+    release: patroni-forge
+    properties:
+      repo:
+        s3: <%= s3.to_json %>
+        cipher_pass: (( vault $CREDENTIALS "/pgbackrest:cipher" ))
+      retention_full: (( grab meta.retention || 2 ))
+      postgres:
+        port: 5432
+        password: ((pg_superuser_password))
+<% end -%>

@@ -1,0 +1,46 @@
+#!/bin/bash
+set -eu
+
+plan_src="/var/vcap/jobs/patroni-blacksmith-plans/plans"
+svc_root="/var/vcap/data/blacksmith/patroni-forge/services"
+
+rm -rf "${svc_root}"
+mkdir -p "${svc_root}"
+cp "${plan_src}/service.yml" "${svc_root}/"
+<% require 'json' -%>
+<% p('plans').each do |id, plan|
+     type = plan['type'] || 'standalone'
+     raise "plan #{id}: type '#{type}' is not standalone or cluster" unless %w[standalone cluster].include?(type)
+     users = plan['users'] || 'admin'
+     raise "plan #{id}: users '#{users}' is not admin or vulnscan" unless %w[admin vulnscan].include?(users)
+     meta = { 'size' => plan['vm_type'] || 'default' }
+     meta['net'] = plan['network'] || 'patroni-service'
+     meta['azs'] = plan['azs'] if plan['azs']
+     meta['disk_config'] = plan['disk_type'] ? { 'persistent_disk_type' => plan['disk_type'] } : { 'persistent_disk' => plan['disk'] || 10_240 }
+     meta['users'] = users
+     meta['sync_strict'] = plan['synchronous_mode_strict'] ? true : false
+     meta['retention'] = (plan['backup_retention'] || 2).to_i
+-%>
+
+# plan <%= id %>
+mkdir -p "${svc_root}/<%= id %>"
+
+cat > "${svc_root}/<%= id %>/plan.yml" <<'EOF'
+---
+id: <%= id.to_json %>
+name: <%= (plan['name'] || id).to_json %>
+limit: <%= (plan['limit'] || 0).to_i %>
+description: <%= (plan['description'] || 'no description provided').to_json %>
+EOF
+
+cp "${plan_src}/<%= type %>/manifest.yml" "${svc_root}/<%= id %>/manifest.yml"
+cp "${plan_src}/<%= type %>/credentials-<%= users %>.yml" "${svc_root}/<%= id %>/credentials.yml"
+cp "${plan_src}/init" "${svc_root}/<%= id %>/init"
+chmod 0755 "${svc_root}/<%= id %>/init"
+
+cat > "${svc_root}/<%= id %>/params.yml" <<'EOF'
+---
+# written by patroni-blacksmith-plans for plan <%= id %>
+meta: <%= meta.to_json %>
+EOF
+<% end -%>
