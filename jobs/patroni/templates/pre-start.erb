@@ -5,7 +5,7 @@ for d in /var/vcap/store/patroni /var/vcap/data/patroni /var/vcap/sys/run/patron
 done
 chmod 0700 /var/vcap/store/patroni
 <% unless p('watchdog_mode').to_s.sub(/\Afalse\z/, 'off') == 'off' -%>
-# Spike question: does the stemcell kernel have softdog, or is there a hardware watchdog?
+# Stemcell VMs have no hardware watchdog; the kernel's softdog module provides one.
 if [ ! -e /dev/watchdog ]; then
   modprobe softdog || echo "pre-start: no softdog module" >&2
 fi

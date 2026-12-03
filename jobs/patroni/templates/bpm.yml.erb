@@ -10,8 +10,10 @@ processes:
   - path: /var/vcap/sys/run/patroni
     writable: true
 <% unless p('watchdog_mode').to_s.sub(/\Afalse\z/, 'off') == 'off' -%>
-  # Spike question: can an unprivileged Patroni open the watchdog inside
-  # bpm's container? Privileged mode runs as root, which PostgreSQL refuses.
+  # Privileged mode runs as root, which PostgreSQL refuses, so the device
+  # is mounted as is. bpm 1.4.45 and older still deny it (nodev mounts and
+  # runc's default device rules): use_bpm needs a bpm with
+  # cloudfoundry/bpm-release#240.
   unsafe:
     unrestricted_volumes:
     - path: /dev/watchdog
