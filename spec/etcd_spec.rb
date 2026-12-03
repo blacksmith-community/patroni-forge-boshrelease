@@ -11,6 +11,16 @@ describe 'etcd job' do
     expect(c['client-transport-security']['client-cert-auth']).to be(true)
   end
 
+  # etcd listens on an IP and hands out the names its certificate carries.
+  it 'listens on the IP and advertises the BOSH DNS name' do
+    c = yaml('etcd', 'config/etcd.conf.yml', props, dns: true)
+    expect(c['listen-client-urls']).to eq('https://10.0.0.12:2379')
+    expect(c['listen-peer-urls']).to eq('https://10.0.0.12:2380')
+    expect(c['advertise-client-urls']).to eq('https://id-1.pg.net.pg-deployment.bosh:2379')
+    expect(c['initial-advertise-peer-urls']).to eq('https://id-1.pg.net.pg-deployment.bosh:2380')
+    expect(c['initial-cluster']).to eq(ForgeSpec::DNS.each_with_index.map { |d, i| "etcd-#{i}=https://#{d}:2380" }.join(','))
+  end
+
   it 'names the cluster token after the deployment' do
     expect(yaml('etcd', 'config/etcd.conf.yml', props)['initial-cluster-token']).to eq('pg-deployment')
   end

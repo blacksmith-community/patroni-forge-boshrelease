@@ -21,6 +21,13 @@ describe 'patroni job' do
       expect(c['restapi']['connect_address']).to eq('10.0.0.12:8008')
     end
 
+    it 'gives the BOSH DNS names to etcd, replicas and HAProxy' do
+      c = yaml('patroni', 'config/patroni.yml', props, dns: true)
+      expect(c['etcd3']['hosts']).to eq(ForgeSpec::DNS.map { |d| "#{d}:2379" })
+      expect(c['restapi']['connect_address']).to eq('id-1.pg.net.pg-deployment.bosh:8008')
+      expect(c['postgresql']['connect_address']).to eq('id-1.pg.net.pg-deployment.bosh:5432')
+    end
+
     it 'names the cluster after the deployment' do
       expect(config['scope']).to eq('pg-deployment')
       expect(config('scope' => 'other')['scope']).to eq('other')

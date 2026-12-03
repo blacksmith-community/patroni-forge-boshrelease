@@ -21,17 +21,21 @@ module ForgeSpec
     @release ||= T::ReleaseDir.new(ROOT)
   end
 
-  def etcd_link(ips = IPS)
+  # With BOSH DNS addresses on, an instance's address is its DNS name.
+  DNS = (0..2).map { |i| "id-#{i}.pg.net.pg-deployment.bosh" }.freeze
+
+  def etcd_link(ips = IPS, dns: false)
     T::Link.new(name: 'etcd', properties: { 'client_port' => 2379 },
-                instances: ips.each_with_index.map { |a, i| T::LinkInstance.new(address: a, index: i) })
+                instances: ips.each_with_index.map { |a, i| T::LinkInstance.new(address: dns ? DNS[i] : a, index: i) })
   end
 
-  def instance(index = 1, ips = IPS)
-    T::InstanceSpec.new(address: ips[index], index: index, id: "id-#{index}", deployment: 'pg-deployment')
+  def instance(index = 1, ips = IPS, dns: false)
+    T::InstanceSpec.new(address: dns ? DNS[index] : ips[index], ip: ips[index], index: index, id: "id-#{index}",
+                        deployment: 'pg-deployment')
   end
 
-  def render(job, tpl, props, index: 1, links: [etcd_link])
-    release.job(job).template(tpl).render(props, consumes: links, spec: instance(index))
+  def render(job, tpl, props, index: 1, dns: false, links: [etcd_link(dns: dns)])
+    release.job(job).template(tpl).render(props, consumes: links, spec: instance(index, dns: dns))
   end
 
   def yaml(job, tpl, props, **opts)
