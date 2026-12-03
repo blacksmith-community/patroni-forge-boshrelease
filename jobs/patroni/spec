@@ -11,6 +11,9 @@ templates:
   ca.pem.erb:           config/ca.pem
   node.pem.erb:         config/node.pem
   node.key.erb:         config/node.key
+  pg.pem.erb:           config/pg.pem
+  pg.key.erb:           config/pg.key
+  pg-ca.pem.erb:        config/pg-ca.pem
   api-curl.conf.erb:    config/api-curl.conf
   patroni-run.erb:      bin/patroni-run
   patronictl.erb:       bin/patronictl
@@ -107,3 +110,9 @@ properties:
     description: Node certificate (PEM), server and client auth; also the etcd client cert
   tls.private_key:
     description: Node private key (PEM)
+  postgres_tls.ca:
+    description: CA (PEM) of PostgreSQL's server certificate; replication checks it (default tls.ca)
+  postgres_tls.certificate:
+    description: PostgreSQL's server certificate (PEM), the one clients verify (default tls.certificate)
+  postgres_tls.private_key:
+    description: Its private key (PEM) (default tls.private_key)

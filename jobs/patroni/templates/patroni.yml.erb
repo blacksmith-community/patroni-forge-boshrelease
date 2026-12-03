@@ -81,18 +81,18 @@ postgresql:
       username: <%= p('replication.username') %>
       password: <%= p('replication.password').to_json %>
       sslmode: verify-ca
-      sslrootcert: <%= cfg %>/ca.pem
+      sslrootcert: <%= cfg %>/pg-ca.pem
     rewind:
       username: <%= p('rewind.username') %>
       password: <%= p('rewind.password').to_json %>
       sslmode: verify-ca
-      sslrootcert: <%= cfg %>/ca.pem
+      sslrootcert: <%= cfg %>/pg-ca.pem
   parameters:
     unix_socket_directories: /var/vcap/sys/run/patroni
     ssl: "on"
-    ssl_cert_file: <%= cfg %>/node.pem
-    ssl_key_file: <%= cfg %>/node.key
-    ssl_ca_file: <%= cfg %>/ca.pem
+    ssl_cert_file: <%= cfg %>/pg.pem
+    ssl_key_file: <%= cfg %>/pg.key
+    ssl_ca_file: <%= cfg %>/pg-ca.pem
 <% if p('users') == 'admin' -%>
     createrole_self_grant: "set, inherit"
 <% end -%>

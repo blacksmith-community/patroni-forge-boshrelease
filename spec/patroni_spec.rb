@@ -69,6 +69,36 @@ describe 'patroni job' do
     end
   end
 
+  # Clients verify PostgreSQL against the services CA; etcd and Patroni
+  # peers trust only the deployment's own CA.
+  context 'PostgreSQL TLS' do
+    let(:pg_tls) { { 'ca' => 'SERVICES-CA', 'certificate' => 'PG-CERT', 'private_key' => 'PG-KEY' } }
+    let(:cfg) { '/var/vcap/jobs/patroni/config' }
+
+    it 'serves its own certificate and checks replication against its CA' do
+      c = config('postgres_tls' => pg_tls)['postgresql']
+      expect(c['parameters']).to include('ssl_cert_file' => "#{cfg}/pg.pem", 'ssl_key_file' => "#{cfg}/pg.key",
+                                         'ssl_ca_file' => "#{cfg}/pg-ca.pem")
+      %w[replication rewind].each { |u| expect(c['authentication'][u]['sslrootcert']).to eq("#{cfg}/pg-ca.pem") }
+    end
+
+    it 'writes the files' do
+      p = props.merge('postgres_tls' => pg_tls)
+      expect(render('patroni', 'config/pg.pem', p).strip).to eq('PG-CERT')
+      expect(render('patroni', 'config/pg.key', p).strip).to eq('PG-KEY')
+      expect(render('patroni', 'config/pg-ca.pem', p).strip).to eq('SERVICES-CA')
+    end
+
+    it 'falls back to the node certificate' do
+      expect(render('patroni', 'config/pg.pem', props).strip).to eq('CERT-PLACEHOLDER')
+      expect(render('patroni', 'config/pg-ca.pem', props).strip).to eq('CA-PLACEHOLDER')
+    end
+
+    it 'keeps the deployment CA for etcd' do
+      expect(config('postgres_tls' => pg_tls)['etcd3']).to include('cacert' => "#{cfg}/ca.pem", 'cert' => "#{cfg}/node.pem")
+    end
+  end
+
   context 'with pgbackrest' do
     let(:pgbr) { ForgeSpec::T::Link.new(name: 'pgbackrest', properties: {}) }
     let(:c) { yaml('patroni', 'config/patroni.yml', props, links: [etcd_link, pgbr]) }
