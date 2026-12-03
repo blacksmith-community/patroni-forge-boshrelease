@@ -14,7 +14,8 @@ ubuntu-noble or ubuntu-resolute, three VMs. Not for production; nothing here shi
   `use_bpm` picks bpm or plain monit, `watchdog_mode` off/automatic/required).
 - Deployment: `manifests/patroni.yml` with a vars file like
   `manifests/vars-example.yml`; ops files `patroni-bpm.yml`, `postgres-src.yml`,
-  `stemcell-resolute.yml`, `watchdog-off.yml`. Clients connect to port 5000 on any node.
+  `stemcell-resolute.yml`, `watchdog-off.yml`. Clients connect to port 5432 on any
+  node; HAProxy forwards to the leader's PostgreSQL on 5433.
   The Patroni scope and the etcd cluster token default to the deployment name.
 
 `make test` renders the templates and checks them; `make dev` builds the tarball.

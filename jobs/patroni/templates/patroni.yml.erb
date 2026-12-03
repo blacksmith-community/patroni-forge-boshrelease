@@ -10,6 +10,7 @@
   etcd = link('etcd')
   cfg = '/var/vcap/jobs/patroni/config'
   me = spec.address
+  pg_port = p('backend_port', nil) || p('port')
   peers = etcd.instances.map(&:address)
 -%>
 scope: <%= p('scope', spec.deployment) %>
@@ -64,8 +65,8 @@ bootstrap:
   - data-checksums
 
 postgresql:
-  listen: 0.0.0.0:<%= p('port') %>
-  connect_address: <%= me %>:<%= p('port') %>
+  listen: 0.0.0.0:<%= pg_port %>
+  connect_address: <%= me %>:<%= pg_port %>
   data_dir: /var/vcap/store/patroni/data
   bin_dir: <%= bin_dir %>
   pgpass: /var/vcap/data/patroni/pgpass

@@ -1,7 +1,8 @@
 ---
 # PostgreSQL 18 with Patroni, deployed with plain `bosh deploy`:
 # 3 VMs, each PostgreSQL 18 + Patroni + etcd member + HAProxy.
-# Clients connect to any node's HAProxy on 5000; it forwards to the leader's 5432.
+# Clients connect to any node's HAProxy on 5432; it forwards to the leader's
+# PostgreSQL on 5433.
 # Vars: deployment_name, network, azs, vm_type, persistent_disk_type,
 # pg_ips (3 static IPs).
 name: ((deployment_name))
@@ -63,7 +64,10 @@ instance_groups:
     release: patroni-forge
     consumes:
       etcd: {from: etcd}
+    provides:
+      postgres: {as: postgres}
     properties:
+      backend_port: 5433
       postgres_package: deb
       use_bpm: false
       watchdog_mode: required
@@ -74,19 +78,17 @@ instance_groups:
       tls: *node_tls
   - name: haproxy
     release: haproxy
+    consumes:
+      tcp_backend: {from: postgres}
     properties:
       ha_proxy:
         disable_http: true
+        tcp_link_port: 5432
         tcp_link_check_port: 8008
         tcp_backend_config: |
           option httpchk GET /primary
           http-check expect status 200
           default-server fall 3 rise 2 on-marked-down shutdown-sessions
-        tcp:
-        - name: postgres
-          port: 5000
-          backend_port: 5432
-          backend_servers: ((pg_ips))
 
 variables:
 - name: patroni_ca

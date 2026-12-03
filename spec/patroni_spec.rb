@@ -35,6 +35,19 @@ describe 'patroni job' do
       )
     end
 
+    it 'listens on port when nothing fronts it' do
+      c = config
+      expect(c['postgresql']['listen']).to eq('0.0.0.0:5432')
+      expect(c['postgresql']['connect_address']).to eq('10.0.0.12:5432')
+    end
+
+    # HAProxy takes the client port and forwards to the leader's backend_port.
+    it 'listens on backend_port behind HAProxy' do
+      c = config('backend_port' => 5433)
+      expect(c['postgresql']['listen']).to eq('0.0.0.0:5433')
+      expect(c['postgresql']['connect_address']).to eq('10.0.0.12:5433')
+    end
+
     it 'uses the source build' do
       expect(config('postgres_package' => 'src')['postgresql']['bin_dir']).to eq('/var/vcap/packages/postgresql-18-src/bin')
     end
@@ -102,6 +115,13 @@ describe 'patroni job' do
     it 'drain switches over from its own name' do
       expect(render('patroni', 'bin/drain', props)).to include('{"leader":"pg-1"}')
     end
+  end
+
+  # haproxy-boshrelease's tcp_backend link (type ssh_proxy) reads the
+  # backend port from a link property named backend_port.
+  it 'provides the tcp_backend link HAProxy consumes' do
+    spec = YAML.safe_load(File.read(File.join(ForgeSpec::ROOT, 'jobs/patroni/spec')))
+    expect(spec['provides']).to include('name' => 'postgres', 'type' => 'ssh_proxy', 'properties' => ['backend_port'])
   end
 
   context 'monit' do

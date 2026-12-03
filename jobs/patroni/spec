@@ -28,6 +28,13 @@ consumes:
 - name: etcd
   type: etcd
 
+provides:
+# haproxy-boshrelease's tcp_backend link: HAProxy forwards to each node's
+# backend_port and checks the leader on the REST API.
+- name: postgres
+  type: ssh_proxy
+  properties: [backend_port]
+
 properties:
   scope:
     description: Patroni cluster name, the etcd key prefix (default the deployment name)
@@ -38,8 +45,10 @@ properties:
     description: Run Patroni under bpm (true) or straight from monit (false)
     default: false
   port:
-    description: PostgreSQL port
+    description: The port clients connect to; PostgreSQL listens on it unless backend_port is set
     default: 5432
+  backend_port:
+    description: When HAProxy fronts PostgreSQL on port, the port PostgreSQL listens on
   api_port:
     description: Patroni REST API port (plain HTTP; HAProxy checks /primary on it)
     default: 8008
