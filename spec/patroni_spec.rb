@@ -178,6 +178,12 @@ describe 'patroni job' do
     it 'drain switches over from its own name' do
       expect(render('patroni', 'bin/drain', props)).to include('{"leader":"pg-1"}')
     end
+
+    it 'drain has nothing to switch over to on a single node' do
+      r = render('patroni', 'bin/drain', props, index: 0, links: [etcd_link(['10.0.0.11'])])
+      expect(r).not_to include('-X POST')
+      expect(r).to include('echo 0')
+    end
   end
 
   # haproxy-boshrelease's tcp_backend link (type ssh_proxy) reads the

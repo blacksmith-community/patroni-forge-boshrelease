@@ -2,6 +2,7 @@
 # If this node is the leader, switch over before BOSH stops it, so a
 # rolling update is one planned switchover per leader, not a failover.
 # Prints the drain wait (0) on stdout as BOSH requires.
+<% if link('etcd').instances.size > 1 -%>
 api=http://127.0.0.1:<%= p('api_port') %>
 code() { curl -s -o /dev/null -w '%{http_code}' --max-time 3 "$api/$1" || true; }
 if [ "$(code primary)" = 200 ]; then
@@ -12,4 +13,7 @@ if [ "$(code primary)" = 200 ]; then
     sleep 1
   done
 fi
+<% else -%>
+# One node: nothing to switch over to.
+<% end -%>
 echo 0
