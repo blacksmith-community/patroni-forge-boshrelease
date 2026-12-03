@@ -2,5 +2,6 @@
 processes:
 - name: etcd
   executable: /var/vcap/packages/etcd/bin/etcd
-  args: [--config-file, /var/vcap/jobs/etcd/config/etcd.conf.yml]
+  # Written by pre-start from config/etcd.conf.yml.
+  args: [--config-file, /var/vcap/data/etcd/etcd.conf.yml]
   persistent_disk: true

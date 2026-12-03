@@ -13,6 +13,7 @@ templates:
   node.pem.erb:       config/node.pem
   node.key.erb:       config/node.key
   etcdctl.erb:        bin/etcdctl
+  pre-start.erb:      bin/pre-start
 
 packages:
 - etcd
