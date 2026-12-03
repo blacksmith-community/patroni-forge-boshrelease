@@ -29,6 +29,14 @@ describe 'etcd job' do
     expect(yaml('etcd', 'config/bpm.yml', props)['processes'][0]['name']).to eq('etcd')
   end
 
+  # bpm mounts /var/vcap/data/<job> only with ephemeral_disk, and the config
+  # pre-start writes lives there.
+  it 'mounts the data directory its config file lives in' do
+    proc = yaml('etcd', 'config/bpm.yml', props)['processes'][0]
+    expect(proc['args']).to include('/var/vcap/data/etcd/etcd.conf.yml')
+    expect(proc['ephemeral_disk']).to be(true)
+  end
+
   it 'has a valid etcdctl wrapper' do
     expect(bash_ok?(render('etcd', 'bin/etcdctl', props))).to be(true)
   end

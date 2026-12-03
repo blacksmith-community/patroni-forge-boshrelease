@@ -5,3 +5,5 @@ processes:
   # Written by pre-start from config/etcd.conf.yml.
   args: [--config-file, /var/vcap/data/etcd/etcd.conf.yml]
   persistent_disk: true
+  # bpm mounts /var/vcap/data/etcd, where the config is, only with this.
+  ephemeral_disk: true
