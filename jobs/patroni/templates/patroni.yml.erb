@@ -59,6 +59,7 @@ bootstrap:
         password_encryption: scram-sha-256
   # The builtin locale provider (PostgreSQL 17+) sorts the same on every
   # glibc and ICU, so a stemcell OS change needs no collation refresh.
+  post_bootstrap: /var/vcap/jobs/patroni/bin/post-bootstrap
   initdb:
   - encoding: UTF8
   - locale-provider: builtin
@@ -92,6 +93,9 @@ postgresql:
     ssl_cert_file: <%= cfg %>/node.pem
     ssl_key_file: <%= cfg %>/node.key
     ssl_ca_file: <%= cfg %>/ca.pem
+<% if p('users') == 'admin' -%>
+    createrole_self_grant: "set, inherit"
+<% end -%>
 <% if pgbackrest -%>
     archive_mode: "on"
     archive_command: <%= "#{pgbackrest} archive-push %p".to_json %>

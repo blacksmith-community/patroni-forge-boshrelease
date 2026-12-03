@@ -75,6 +75,7 @@ instance_groups:
       replication: {password: ((pg_replication_password))}
       rewind:      {password: ((pg_rewind_password))}
       api:         {password: ((patroni_api_password))}
+      admin_password: ((pg_admin_password))
       tls: *node_tls
   - name: haproxy
     release: haproxy
@@ -110,4 +111,6 @@ variables:
 - name: pg_rewind_password
   type: password
 - name: patroni_api_password
+  type: password
+- name: pg_admin_password
   type: password

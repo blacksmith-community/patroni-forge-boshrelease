@@ -17,6 +17,7 @@ templates:
   ctl.erb:              bin/ctl
   pre-start.erb:        bin/pre-start
   drain.erb:            bin/drain
+  post-bootstrap.erb:   bin/post-bootstrap
 
 packages:
 - python-3.12
@@ -74,6 +75,16 @@ properties:
   watchdog_mode:
     description: off, automatic or required
     default: required
+  users:
+    description: |
+      Login roles created when the cluster is first initialized:
+        admin     an `admin` role with CREATEDB CREATEROLE (not a superuser)
+        vulnscan  vulnscan's database `vulnscan` and its five roles; no admin
+    default: admin
+  admin_password:
+    description: Password of the admin role (users admin)
+  vulnscan_passwords:
+    description: Passwords of vulnscan's roles, keyed migrate, core, read, trivy, grype (users vulnscan)
   superuser.username:
     default: postgres
   superuser.password:
