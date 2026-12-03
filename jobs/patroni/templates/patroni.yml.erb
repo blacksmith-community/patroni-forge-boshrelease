@@ -11,6 +11,8 @@
   cfg = '/var/vcap/jobs/patroni/config'
   me = spec.address
   pg_port = p('backend_port', nil) || p('port')
+  pgbackrest = nil
+  if_link('pgbackrest') { pgbackrest = '/var/vcap/jobs/pgbackrest/bin/pgbackrest' }
   peers = etcd.instances.map(&:address)
 -%>
 scope: <%= p('scope', spec.deployment) %>
@@ -90,6 +92,17 @@ postgresql:
     ssl_cert_file: <%= cfg %>/node.pem
     ssl_key_file: <%= cfg %>/node.key
     ssl_ca_file: <%= cfg %>/ca.pem
+<% if pgbackrest -%>
+    archive_mode: "on"
+    archive_command: <%= "#{pgbackrest} archive-push %p".to_json %>
+  recovery_conf:
+    restore_command: <%= "#{pgbackrest} archive-get %f \"%p\"".to_json %>
+  create_replica_methods: [pgbackrest, basebackup]
+  pgbackrest:
+    command: <%= "#{pgbackrest} --delta restore".to_json %>
+    keep_data: true
+    no_params: true
+<% end -%>
   pg_hba:
   - local all all scram-sha-256
   # Patroni on a standby opens a replication connection to localhost.

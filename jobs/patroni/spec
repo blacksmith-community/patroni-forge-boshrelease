@@ -27,6 +27,11 @@ packages:
 consumes:
 - name: etcd
   type: etcd
+# When the pgbackrest job runs beside Patroni: WAL archiving, restore from
+# the archive, and replicas built from the repository.
+- name: pgbackrest
+  type: pgbackrest
+  optional: true
 
 provides:
 # haproxy-boshrelease's tcp_backend link: HAProxy forwards to each node's

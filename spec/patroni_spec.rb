@@ -62,6 +62,32 @@ describe 'patroni job' do
     end
   end
 
+  context 'with pgbackrest' do
+    let(:pgbr) { ForgeSpec::T::Link.new(name: 'pgbackrest', properties: {}) }
+    let(:c) { yaml('patroni', 'config/patroni.yml', props, links: [etcd_link, pgbr]) }
+    let(:w) { '/var/vcap/jobs/pgbackrest/bin/pgbackrest' }
+
+    it 'archives WAL to the repository' do
+      expect(c['postgresql']['parameters']).to include('archive_mode' => 'on', 'archive_command' => "#{w} archive-push %p")
+    end
+
+    # A rewound or lagging node catches up from the archive (spike test 7).
+    it 'restores WAL from the repository' do
+      expect(c['postgresql']['recovery_conf']).to eq('restore_command' => "#{w} archive-get %f \"%p\"")
+    end
+
+    it 'builds replicas from the repository first, then from the leader' do
+      expect(c['postgresql']['create_replica_methods']).to eq(%w[pgbackrest basebackup])
+      expect(c['postgresql']['pgbackrest']).to eq('command' => "#{w} --delta restore", 'keep_data' => true, 'no_params' => true)
+    end
+
+    it 'leaves all of that out without the link' do
+      p = config['postgresql']
+      expect(p['parameters']).not_to include('archive_mode', 'archive_command')
+      expect(p).not_to include('recovery_conf', 'create_replica_methods', 'pgbackrest')
+    end
+  end
+
   context 'watchdog' do
     it 'reads an unquoted YAML off (false) as off' do
       p = props.merge('watchdog_mode' => false)
