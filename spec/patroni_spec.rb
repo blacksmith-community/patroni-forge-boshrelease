@@ -1,0 +1,82 @@
+require_relative 'spec_helper'
+
+describe 'patroni job' do
+  let(:props) { ForgeSpec::PATRONI }
+
+  def config(extra = {})
+    yaml('patroni', 'config/patroni.yml', props.merge(extra))
+  end
+
+  context 'patroni.yml' do
+    it 'uses the deb build, the etcd members and one replication line per peer' do
+      c = config
+      expect(c['name']).to eq('pg-1')
+      expect(c['postgresql']['bin_dir']).to eq('/var/vcap/packages/postgresql-18-deb/usr/lib/postgresql/18/bin')
+      expect(c['etcd3']['hosts']).to eq(ForgeSpec::IPS.map { |a| "#{a}:2379" })
+      hba = c['postgresql']['pg_hba']
+      expect(hba.count { |l| l.start_with?('hostssl replication') }).to eq(4)
+      expect(hba).to include('hostssl replication replicator 127.0.0.1/32 scram-sha-256')
+      expect(c['watchdog']['mode']).to eq('required')
+      expect(c['bootstrap']['dcs']['synchronous_mode']).to be(true)
+      expect(c['restapi']['connect_address']).to eq('10.0.0.12:8008')
+    end
+
+    it 'uses the source build' do
+      expect(config('postgres_package' => 'src')['postgresql']['bin_dir']).to eq('/var/vcap/packages/postgresql-18-src/bin')
+    end
+
+    it 'refuses an unknown package' do
+      expect { config('postgres_package' => 'apt') }.to raise_error(/deb or src/)
+    end
+
+    it 'keeps a password with quotes and a colon as one YAML string' do
+      odd = %q(a"b:c'd #e)
+      expect(config('superuser' => { 'password' => odd })['postgresql']['authentication']['superuser']['password']).to eq(odd)
+    end
+  end
+
+  context 'watchdog' do
+    it 'reads an unquoted YAML off (false) as off' do
+      p = props.merge('watchdog_mode' => false)
+      expect(config('watchdog_mode' => false)['watchdog']['mode']).to eq('off')
+      expect(yaml('patroni', 'config/bpm.yml', p)['processes'][0]).not_to have_key('unsafe')
+      expect(render('patroni', 'bin/pre-start', p)).not_to include('softdog')
+    end
+
+    it 'fails pre-start without /dev/watchdog when required' do
+      expect(render('patroni', 'bin/pre-start', props)).to include('exit 1')
+    end
+
+    it 'does not fail pre-start when automatic' do
+      expect(render('patroni', 'bin/pre-start', props.merge('watchdog_mode' => 'automatic'))).not_to include('exit 1')
+    end
+
+    it 'brings the watchdog back on every boot' do
+      r = render('patroni', 'bin/pre-start', props)
+      expect(r).to include('ExecStart=/sbin/modprobe softdog', 'systemctl enable', '/etc/udev/rules.d/', 'OWNER="vcap"', "\nsync\n")
+    end
+
+    it 'mounts /dev/watchdog into bpm unprivileged, with the socket dir' do
+      p0 = yaml('patroni', 'config/bpm.yml', props)['processes'][0]
+      v = p0['unsafe']['unrestricted_volumes'][0]
+      expect(p0['unsafe']).not_to have_key('privileged')
+      expect(v).to include('path' => '/dev/watchdog', 'mount_only' => true)
+      expect(p0['additional_volumes'][0]['path']).to eq('/var/vcap/sys/run/patroni')
+    end
+  end
+
+  context 'scripts' do
+    %w[bin/patroni-run bin/patronictl bin/ctl bin/pre-start bin/drain].each do |t|
+      it("#{t} is valid bash") { expect(bash_ok?(render('patroni', t, props))).to be(true) }
+    end
+
+    it 'drain switches over from its own name' do
+      expect(render('patroni', 'bin/drain', props)).to include('{"leader":"pg-1"}')
+    end
+  end
+
+  context 'monit' do
+    it('starts through bpm when use_bpm') { expect(monit('patroni', 'use_bpm' => true)).to include('bpm start patroni') }
+    it('starts through ctl otherwise') { expect(monit('patroni', 'use_bpm' => false)).to include('patroni/bin/ctl start') }
+  end
+end

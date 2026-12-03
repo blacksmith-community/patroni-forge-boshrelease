@@ -18,5 +18,5 @@ ubuntu-noble or ubuntu-resolute, three VMs. Not for production; nothing here shi
   The deployment, its network and the Patroni/etcd scope keep the spike's
   name, `patroni-spike`.
 
-`make check` renders the templates; `make dev` builds the tarball.
+`make test` renders the templates and checks them; `make dev` builds the tarball.
 Blobs live in a local blobstore (`.blobstore/`, not in git).
