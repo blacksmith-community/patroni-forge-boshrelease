@@ -1,69 +1,92 @@
 etcd/etcd-v3.5.35-linux-amd64.tar.gz:
   size: 23375314
+  object_id: 2288e11b-2c39-46fb-7b67-2999bcda7557
   sha: sha256:ca9f94cdc80be66923ef571d82b128819d0f5f3aa9f01522bafd991618ee29d1
 patchelf/patchelf-0.19.3-x86_64.tar.gz:
   size: 570188
+  object_id: d92f8bd0-3a88-49b9-4536-076856078fab
   sha: sha256:38861b171079e440b25ac86483284f690d0ee7921dba98b0c8fe04a9b0a11667
 patroni/patroni-4.1.5-wheels-cp312-linux-x86_64.tar.gz:
   size: 7873867
+  object_id: 8c41a5e2-2b2b-40df-6195-aff1729b5c68
   sha: sha256:c58c0a0aeb89ca97a7255977c6981fcc74b11b4f4a7ec6b63378941e47927b1b
 percona/libpq5_18.7.1-1+1.5.noble_amd64.deb:
   size: 423776
+  object_id: 5026551e-043b-41de-543c-b25d76c94689
   sha: sha256:58175a98c22f7d8bad002e634ef69a33703371227caf403962c2f963e724cfb5
 percona/libpq5_18.7.1-1+1.5.resolute_amd64.deb:
   size: 426030
+  object_id: 893c9f94-31f7-44f0-685d-1dacc781617b
   sha: sha256:3b549e24ef57877b78389a28f01858bf1e593d8c02473f35f025853d961a51ca
 percona/percona-pgbackrest_2.60.1-1+2.3.noble_amd64.deb:
   size: 688746
+  object_id: 33527ea3-b091-4abe-42f2-dacdca207833
   sha: sha256:5e3ce2834d5a231959f5eba21687a68fc04cf887e8cdaf23e2705fc0666997f1
 percona/percona-pgbackrest_2.60.1-1+2.3.resolute_amd64.deb:
   size: 698710
+  object_id: 5c7b2197-e3d7-4fdb-51ea-475834caeb0e
   sha: sha256:f2eb30ec3314f7c729ee89fdb96327dd74614ca4b488df9a8620363382ae733b
 percona/percona-postgresql-18_18.7.1-1+1.5.noble_amd64.deb:
   size: 12323930
+  object_id: a02cc6f6-be50-41f4-4df0-09763d337a05
   sha: sha256:caa3309cd8838c865526b7bfadcb97e8838ad586f8764ff7ad42697ccb61b07d
 percona/percona-postgresql-18_18.7.1-1+1.5.resolute_amd64.deb:
   size: 12496802
+  object_id: fedc150f-a639-42ee-593a-4f7f2bdee1b9
   sha: sha256:fd44a9dabf5209755771e69a205c48c9122e897d48196a50f2063dfb6e085f12
 percona/percona-postgresql-client-18_18.7.1-1+1.5.noble_amd64.deb:
   size: 3877794
+  object_id: 691e602b-38f2-48f6-68c7-99a3c70e18b9
   sha: sha256:02e73fffa0a68a3096aadc2238901c18e03cd25db4d7a2738d50733484b074a9
 percona/percona-postgresql-client-18_18.7.1-1+1.5.resolute_amd64.deb:
   size: 3901654
+  object_id: 904e2e53-7497-4c0e-5386-d2befd1e6601
   sha: sha256:f8380d9fad16cb12a54f19ffb550efa0b22d85ce6ae9513b0eb4bdaf9891867d
 postgresql/postgresql-18.7.tar.bz2:
   size: 23155657
+  object_id: 0f64cf14-ab12-4113-5709-0fd461d0e0e3
   sha: sha256:441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd
 python-3.12/Python-3.12.16.tgz:
   size: 27310261
+  object_id: c99fca09-467e-47b2-7269-0caa36fe4d1f
   sha: sha256:710c3e75dac8b2f258d9cd0f76e5c4c2e9175fac9e249c98901552f7cf33b7dd
 python-3.12/libffi-3.4.4.tar.gz:
   size: 1362394
+  object_id: 23d91542-1ded-4516-731f-bbf94156e67c
   sha: sha256:d66c56ad259a82cf2a9dfc408b32bf5da52371500b84745f7fb8b645712df676
 python-3.12/setuptools-67.7.2.tar.gz:
   size: 2491608
+  object_id: 530bbe02-4b7e-43ad-514e-a671320a2dd4
   sha: sha256:f104fa03692a2602fa0fec6c6a9e63b6c8a968de13e17c026957dd1f53d80990
 python-3.12/sqlite-autoconf-3450200.tar.gz:
   size: 3234010
+  object_id: c6984309-8798-4ab8-7f76-e5e9eca52b79
   sha: sha256:bc9067442eedf3dd39989b5c5cfbfff37ae66cc9c99274e0c3052dc4d4a8f6ae
 python-3.12/xz-5.6.3.tar.gz:
   size: 2279396
+  object_id: bc37aaf7-d96a-49ea-56ee-52d56bb3d723
   sha: sha256:b1d45295d3f71f25a4c9101bd7c8d16cb56348bbef3bbc738da0351e17c73317
 ubuntu/noble/libnuma1_2.0.18-1ubuntu0.24.04.1_amd64.deb:
   size: 23396
+  object_id: b9b6bb68-2abb-4a7f-510e-e6994688c07c
   sha: sha256:f333b8edf6f0b705c19f2a67008194df66f7aab0fa2350dc98510569a033ff29
 ubuntu/noble/libssh2-1t64_1.11.0-4.1ubuntu0.24.04.4_amd64.deb:
   size: 121264
+  object_id: ad5ec6c4-0f98-4789-6fc0-114ec27c1918
   sha: sha256:c3008467513498b6db729b142ea01d766379797e67f9b9348c131d132678253c
 ubuntu/noble/liburing2_2.5-1build1_amd64.deb:
   size: 21092
+  object_id: c309ad8a-0091-409d-778a-f9ec60d4d678
   sha: sha256:c2aef62accee92a06263c3ad4ef46132c13e409b54296c44792a20491830a7b0
 ubuntu/resolute/libicu-dev_78.2-2ubuntu1_amd64.deb:
   size: 12529300
+  object_id: cb7adcda-db51-484a-58e2-887e8271dac1
   sha: sha256:335d24663b21e07b3850565d70d173399cf8b9bb59ad3be17bd5c98e9fadce0a
 ubuntu/resolute/libnuma1_2.0.19-1build1_amd64.deb:
   size: 23654
+  object_id: 685630ec-d3f8-4dc6-7651-6d4fd0c8c23f
   sha: sha256:af7bc28b60948609a36719c249a89aef834812833909774538c19f9d984bef31
 ubuntu/resolute/liburing2_2.14-1_amd64.deb:
   size: 25404
+  object_id: e826f596-ad0b-4823-65bb-b7bd2a9a0f5c
   sha: sha256:c0f1ed55d2eaa6e5d1224513b787c71348c6ab983e9c4178a417a7ffac3a8a00
